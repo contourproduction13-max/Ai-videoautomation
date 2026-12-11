@@ -157,16 +157,16 @@ function viewProject(index) {
         <h2>Creator settings</h2>
 
         <label>Search and choose language</label>
-        <input id="projectLanguage" list="languageOptions"
-          value="${escapeHTML(project.language || "English")}"
-          placeholder="Type a language..."
-          style="${fieldStyle()}">
+        
+<select id="projectLanguage" style="${fieldStyle()}">
+  ${languages.map(language => `
+    <option value="${escapeHTML(language)}"
+      ${project.language === language ? "selected" : ""}>
+      ${escapeHTML(language)}
+    </option>
+  `).join("")}
+</select>
 
-        <datalist id="languageOptions">
-          ${languages.map(language =>
-            `<option value="${language}"></option>`
-          ).join("")}
-        </datalist>
 
         <label>Target country or audience</label>
         <input id="projectCountry"
