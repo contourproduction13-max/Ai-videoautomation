@@ -237,7 +237,8 @@ function viewProject(index) {
     const language = document.getElementById("projectLanguage").value.trim();
     const country = document.getElementById("projectCountry").value.trim();
     const style = document.getElementById("projectStyle").value;
-
+const productionMode = document.getElementById("productionMode").value;
+const videoDuration = document.getElementById("videoDuration").value;
     if (!language) {
       alert("Please choose a language.");
       return;
