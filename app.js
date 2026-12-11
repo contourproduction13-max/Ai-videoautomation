@@ -233,101 +233,95 @@ function viewProject(index) {
     renderProjects();
   };
 
-  document.getElementById("generateScript").onclick = () => {
-    const language = document.getElementById("projectLanguage").value.trim();
-    const country = document.getElementById("projectCountry").value.trim();
-    const style = document.getElementById("projectStyle").value;
-const productionMode = document.getElementById("productionMode").value;
-const videoDuration = document.getElementById("videoDuration").value;
-    if (!language) {
-      alert("Please choose a language.");
-      return;
+  
+document.getElementById("generateScript").onclick = async () => {
+  const button = document.getElementById("generateScript");
+  const output = document.getElementById("scriptOutput");
+
+  const language = document.getElementById("projectLanguage").value;
+  const country = document.getElementById("projectCountry").value.trim();
+  const style = document.getElementById("projectStyle").value;
+  const productionMode = document.getElementById("productionMode").value;
+  const videoDuration = document.getElementById("videoDuration").value;
+
+  if (!language) {
+    alert("Please choose a language.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating your AI script...";
+
+  output.textContent = "Your AI is building your story. Please wait...";
+
+  try {
+    const response = await fetch(
+      "https://ai-video-engine.contourproduction13.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          topic: project.topic,
+          niche: project.niche,
+          format: project.format,
+          language: language,
+          country: country,
+          style: style,
+          duration: videoDuration,
+          productionMode: productionMode
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "AI generation failed.");
     }
 
     project.language = language;
     project.country = country;
     project.style = style;
+    project.productionMode = productionMode;
+    project.videoDuration = videoDuration;
+    project.script = result.script;
+    project.status = "AI script created";
 
-    const shortVideo = project.format === "Shorts";
+    saveProjects();
 
-    const draft = `
-      <h2>VIDEO PRODUCTION DRAFT</h2>
-
-      <p><b>Topic:</b> ${escapeHTML(project.topic)}</p>
-      <p><b>Language selected:</b> ${escapeHTML(language)}</p>
-      <p><b>Target audience:</b> ${escapeHTML(country || "Worldwide")}</p>
-      <p><b>Writing style:</b> ${escapeHTML(style)}</p>
-      <p><b>Format:</b> ${escapeHTML(project.format)}</p>
-
-      <hr style="border-color:#45465b;margin:18px 0;">
-
-      <h3>01 · Opening hook</h3>
-      <p>Imagine if ${escapeHTML(project.topic)}...
-      What would happen next? Stay until the end to discover
-      the answer.</p>
-
-      <h3>02 · Introduction</h3>
-      <p>Introduce the subject, explain why it matters,
-      and create curiosity for the viewer.</p>
-
-      <h3>03 · Main content</h3>
-      <p>Explain the topic in clear, engaging steps.
-      Include interesting facts, examples and supporting evidence.</p>
-
-      <h3>04 · Scene-by-scene visuals</h3>
-      <p><b>Scene 1:</b> A visually interesting opening shot.</p>
-      <p><b>Scene 2:</b> Show the main subject and introduce context.</p>
-      <p><b>Scene 3:</b> Present the most interesting discovery.</p>
-      <p><b>Scene 4:</b> Finish with a memorable conclusion.</p>
-
-      <h3>05 · Voice-over direction</h3>
-      <p>Use a ${escapeHTML(style.toLowerCase())} delivery.
-      Keep the narration clear, natural and engaging.</p>
-
-      <h3>06 · Ending and call to action</h3>
-      <p>Ask viewers to comment, share their thoughts
-      and subscribe for more content.</p>
-
-      <h3>07 · YouTube description</h3>
-      <p>Discover more about ${escapeHTML(project.topic)}.
-      Watch, learn and join the conversation.</p>
-
-      <p><b>Suggested hashtags:</b>
-      #YouTube #${escapeHTML(project.niche.replace(/\s+/g, ""))}
-      #${escapeHTML(project.topic.split(" ")[0])}</p>
-
-      <hr style="border-color:#45465b;margin:18px 0;">
-
-      <p style="color:#ffcf75;">
-        Prototype draft: this is a structured English template.
-        Native-language AI script generation will be added
-        when we connect the AI service.
-      </p>
-
+    output.innerHTML = `
+      <h2>YOUR AI-GENERATED SCRIPT</h2>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;
+      font-family:Arial,sans-serif;line-height:1.7;color:white;"></pre>
       <button id="copyDraft"
-        style="padding:12px 16px;background:#9c82ff;
-        border:0;border-radius:8px;color:#111;font-weight:bold;">
-        Copy script draft
+      style="padding:12px 16px;background:#9c82ff;
+      border:0;border-radius:8px;color:#111;font-weight:bold;">
+      Copy script
       </button>
     `;
 
-    project.script = draft;
-    project.status = "Draft created";
-    saveProjects();
+    output.querySelector("pre").textContent = result.script;
 
-    document.getElementById("scriptOutput").innerHTML = draft;
-
-    document.getElementById("copyDraft").onclick = () => {
-      const plainText = document.getElementById("scriptOutput").innerText;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(plainText)
-          .then(() => alert("Script copied!"))
-          .catch(() => alert("Please select and copy the script manually."));
-      } else {
+    document.getElementById("copyDraft").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(result.script);
+        alert("Script copied!");
+      } catch {
         alert("Please select and copy the script manually.");
       }
     };
-  };
+
+  } catch (error) {
+    output.innerHTML = "<h3>Generation failed</h3><p></p>";
+    output.querySelector("p").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "✦ Build video script draft";
+  }
+};
+
 }
 
 function fieldStyle() {
