@@ -167,6 +167,25 @@ function viewProject(index) {
   `).join("")}
 </select>
 
+<label>Video production mode</label>
+<select id="productionMode" style="${fieldStyle()}">
+  <option value="both">Both modes — recommended</option>
+  <option value="ai">AI-generated video clips</option>
+  <option value="images">Images to video</option>
+</select>
+
+<label>Video duration</label>
+<select id="videoDuration" style="${fieldStyle()}">
+  <option value="30 seconds">30 seconds</option>
+  <option value="60 seconds">60 seconds</option>
+  <option value="3 minutes">3 minutes</option>
+  <option value="5 minutes">5 minutes</option>
+  <option value="10 minutes">10 minutes</option>
+  <option value="15 minutes">15 minutes</option>
+  <option value="20 minutes">20 minutes</option>
+</select>
+
+
 
         <label>Target country or audience</label>
         <input id="projectCountry"
