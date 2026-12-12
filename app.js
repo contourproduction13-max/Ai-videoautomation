@@ -286,32 +286,51 @@ document.getElementById("generateScript").onclick = async () => {
     project.style = style;
     project.productionMode = productionMode;
     project.videoDuration = videoDuration;
-    project.script = result.script;
-    project.status = "AI script created";
+    
+const generated = result.result || result;
 
-    saveProjects();
+const scriptText =
+  generated.script ||
+  generated.story ||
+  result.script ||
+  "";
 
-    output.innerHTML = `
-      <h2>YOUR AI-GENERATED SCRIPT</h2>
-      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;
-      font-family:Arial,sans-serif;line-height:1.7;color:white;"></pre>
-      <button id="copyDraft"
-      style="padding:12px 16px;background:#9c82ff;
-      border:0;border-radius:8px;color:#111;font-weight:bold;">
-      Copy script
-      </button>
-    `;
+project.language = language;
+project.country = country;
+project.style = style;
+project.productionMode = productionMode;
+project.videoDuration = videoDuration;
+project.script = scriptText;
+project.animationPlan = generated;
+project.status = "AI script and animation plan created";
 
-    output.querySelector("pre").textContent = result.script;
+saveProjects();
 
-    document.getElementById("copyDraft").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(result.script);
-        alert("Script copied!");
-      } catch {
-        alert("Please select and copy the script manually.");
-      }
-    };
+output.innerHTML = `
+  <h2>YOUR AI-GENERATED VIDEO PLAN</h2>
+  <pre style="white-space:pre-wrap;overflow-wrap:anywhere;
+  font-family:Arial,sans-serif;line-height:1.7;color:white;"></pre>
+  <button id="copyDraft"
+  style="padding:12px 16px;background:#9c82ff;
+  border:0;border-radius:8px;color:#111;font-weight:bold;">
+  Copy complete video plan
+  </button>
+`;
+
+output.querySelector("pre").textContent =
+  JSON.stringify(generated, null, 2);
+
+document.getElementById("copyDraft").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(
+      JSON.stringify(generated, null, 2)
+    );
+    alert("Complete video plan copied!");
+  } catch {
+    alert("Please select and copy the plan manually.");
+  }
+};
+    
 
   } catch (error) {
     output.innerHTML = "<h3>Generation failed</h3><p></p>";
