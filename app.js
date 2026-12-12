@@ -315,6 +315,12 @@ output.innerHTML = `
   border:0;border-radius:8px;color:#111;font-weight:bold;">
   Copy complete video plan
   </button>
+  <button id="generateScenes"
+  style="padding:12px 16px;margin-top:12px;background:#62d6a5;
+  border:0;border-radius:8px;color:#111;font-weight:bold;">
+  Generate Visual Scenes
+</button>
+<div id="sceneOutput" style="margin-top:20px;"></div>
 `;
 
 output.querySelector("pre").textContent =
@@ -330,6 +336,56 @@ document.getElementById("copyDraft").onclick = async () => {
     alert("Please select and copy the plan manually.");
   }
 };
+  document.getElementById("generateScenes").onclick = async () => {
+  const sceneButton = document.getElementById("generateScenes");
+  const sceneOutput = document.getElementById("sceneOutput");
+
+  sceneButton.disabled = true;
+  sceneButton.textContent = "Creating visual scenes...";
+
+  try {
+    const sceneResponse = await fetch(
+      "https://ai-video-engine.contourproduction13.workers.dev",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          task: "generate_scenes",
+          animationPlan: project.animationPlan,
+          language: project.language,
+          format: project.format,
+          duration: project.videoDuration
+        })
+      }
+    );
+
+    const sceneResult = await sceneResponse.json();
+
+    if (!sceneResponse.ok || !sceneResult.success) {
+      throw new Error(sceneResult.error || "Scene generation failed.");
+    }
+
+    project.scenes = sceneResult.result || sceneResult;
+    project.status = "Visual scenes created";
+    saveProjects();
+
+    sceneOutput.innerHTML = `
+      <h2>YOUR VISUAL SCENES</h2>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere;
+      font-family:Arial,sans-serif;line-height:1.7;color:white;"></pre>
+    `;
+
+    sceneOutput.querySelector("pre").textContent =
+      JSON.stringify(project.scenes, null, 2);
+
+  } catch (error) {
+    sceneOutput.textContent = "Scene generation failed: " + error.message;
+  } finally {
+    sceneButton.disabled = false;
+    sceneButton.textContent = "Generate Visual Scenes";
+  }
+};
+
     
 
   } catch (error) {
