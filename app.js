@@ -1078,21 +1078,23 @@ exportButton.onclick = () => runPreview(true);
       sceneOutput.querySelector("pre").textContent =
         JSON.stringify(project.scenes, null, 2);
 
-    } catch (retryError) {
-  sceneStatus.textContent = retryError.message;
-  sceneStatus.style.color = "#ffadad";
+        } catch (retryError) {
+      sceneStatus.textContent = retryError.message;
+      sceneStatus.style.color = "#ffadad";
 
-  if (retryError.isQuota) {
-    retryButton.disabled = true;
-    retryButton.textContent = "Daily AI quota reached";
-  } else {
-    retryButton.disabled = false;
-    retryButton.textContent = "↻ Try Again";
-  }
+      if (retryError.isQuota) {
+        retryButton.disabled = true;
+        retryButton.textContent = "Daily AI quota reached";
+      } else {
+        retryButton.disabled = false;
+        retryButton.textContent = "↻ Try Again";
+      }
     }
+  };
+}
 
-        document.getElementById("copyDraft").onclick =
-          async () => {
+document.getElementById("copyDraft").onclick =
+  async () => {
             const completePlan = {
               videoPlan: project.animationPlan,
               visualStyle: project.visualStyle,
