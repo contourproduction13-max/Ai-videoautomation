@@ -878,102 +878,6 @@ function drawVideoFrame(elapsed) {
     ["#9a466d", "#29213e"],
     ["#07556b", "#111a38"],
     ["#176d80", "#172b46"],
-    ["#b74b59", "#39223e"]
-  ];
-
-  const palette = palettes[sceneIndex % palettes.length];
-
-  gradient.addColorStop(0, palette[0]);
-  gradient.addColorStop(1, palette[1]);
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 720, 1280);
-
-  // Animated background particles
-  for (let i = 0; i < 18; i++) {
-    const x = (i * 137 + elapsed * 18) % 720;
-    const y = (i * 211 + elapsed * 25) % 1280;
-
-    ctx.beginPath();
-    ctx.arc(x, y, 3 + (i % 4), 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.16)";
-    ctx.fill();
-  }
-
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 34px Arial";
-  ctx.fillText(
-    "VIRALMATE AI",
-    360,
-    100
-  );
-
-  ctx.font = "bold 42px Arial";
-  ctx.fillStyle = "#75e8e8";
-  ctx.fillText(
-    "SCENE " + (sceneIndex + 1),
-    360,
-    210
-  );
-
-  // Scene description
-  ctx.font = "bold 38px Arial";
-  ctx.fillStyle = "#ffffff";
-
-  wrapCanvasText(
-    scene.visual_description ||
-    scene.visualDescription ||
-    scene.background ||
-    "Your AI-generated scene",
-    360,
-    390,
-    600,
-    55
-  );
-
-  // Movement instructions
-  ctx.font = "25px Arial";
-  ctx.fillStyle = "#e3e3ef";
-
-  wrapCanvasText(
-    scene.movement ||
-    scene.character_movement ||
-    "",
-    360,
-    700,
-    580,
-    39
-  );
-
-  // Narration captions
-  ctx.fillStyle = "rgba(0,0,0,0.55)";
-  ctx.fillRect(35, 1010, 650, 190);
-
-  ctx.font = "bold 29px Arial";
-  ctx.fillStyle = "#ffffff";
-
-  wrapCanvasText(
-    scene.narration || "",
-    360,
-    1080,
-    570,
-    42
-  );
-
-  // Progress bar
-  ctx.fillStyle = "rgba(255,255,255,0.3)";
-  ctx.fillRect(35, 1230, 650, 10);
-
-  ctx.fillStyle = "#62d9df";
-  ctx.fillRect(
-    35,
-    1230,
-    650 * Math.min(1, elapsed / totalDuration),
-    10
-  );
-}
 
 function runPreview(recording) {
   if (!sceneList.length) {
@@ -1077,11 +981,84 @@ exportButton.onclick = () => runPreview(true);
         
 
         } catch (sceneError) {
-          sceneStatus.textContent =
-            "Script created, but scene generation failed: " +
-            sceneError.message;
+  sceneStatus.textContent =
+    "Your script is safe, but visual scene generation failed: " +
+    sceneError.message;
 
-          sceneStatus.style.color = "#ffadad";
+  sceneStatus.style.color = "#ffadad";
+
+  const retryButton = document.createElement("button");
+
+  retryButton.textContent = "↻ Retry Visual Scenes";
+
+  retryButton.style.cssText = `
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    background:#62d6a5;
+    color:#111;
+    border:0;
+    border-radius:9px;
+    font-weight:bold;
+  `;
+
+  sceneOutput.appendChild(retryButton);
+
+  retryButton.onclick = async () => {
+    retryButton.disabled = true;
+    retryButton.textContent = "Retrying visual scenes...";
+
+    sceneStatus.textContent = "Retrying scene generation. Your script is unchanged.";
+
+    try {
+      const retryResult = await callWorker({
+        task: "generate_scenes",
+        animationPlan: project.animationPlan,
+        language: project.language,
+        format: project.format,
+        duration: project.videoDuration,
+        visualStyle: project.visualStyle,
+        productionMode: project.productionMode
+      });
+
+      project.scenes = retryResult.result || retryResult;
+
+      project.status = "Script and visual scenes created";
+
+      saveProjects();
+
+      sceneStatus.textContent =
+        "Visual scenes generated successfully!";
+
+      sceneStatus.style.color = "#62d6a5";
+
+      retryButton.textContent = "Scenes ready!";
+
+      retryButton.remove();
+
+      sceneOutput.innerHTML = `
+        <pre style="
+          white-space:pre-wrap;
+          overflow-wrap:anywhere;
+          font-family:Arial,sans-serif;
+          line-height:1.7;
+          color:white;
+        "></pre>
+      `;
+
+      sceneOutput.querySelector("pre").textContent =
+        JSON.stringify(project.scenes, null, 2);
+
+    } catch (retryError) {
+      sceneStatus.textContent =
+        "Retry failed: " + retryError.message;
+
+      sceneStatus.style.color = "#ffadad";
+
+      retryButton.disabled = false;
+      retryButton.textContent = "↻ Try Again";
+    }
+  };
         }
 
         document.getElementById("copyDraft").onclick =
