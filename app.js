@@ -440,6 +440,357 @@ function viewProject(index) {
 
           sceneOutput.querySelector("pre").textContent =
             JSON.stringify(project.scenes, null, 2);
+          
+// VIRALMATE AI — STORYBOARD AND VIDEO PREVIEW ENGINE
+
+const sceneData = project.scenes;
+const sceneList = Array.isArray(sceneData.scenes)
+  ? sceneData.scenes
+  : [];
+
+const storyboard = document.createElement("div");
+
+storyboard.style.cssText = `
+  margin-top:25px;
+  display:grid;
+  gap:14px;
+`;
+
+storyboard.innerHTML = `
+  <h2>🎬 Your visual storyboard</h2>
+  <p style="color:#aaa;">
+    ${sceneList.length} scenes · ${escapeHTML(project.visualStyle || "AI visual style")}
+  </p>
+
+  <div id="storyCards"></div>
+
+  <h2 style="margin-top:25px;">Video preview</h2>
+
+  <canvas id="videoCanvas"
+    width="720" height="1280"
+    style="width:100%;border-radius:12px;
+    background:#171a28;display:block;">
+  </canvas>
+
+  <p id="videoStatus" style="color:#aaa;">
+    Ready to preview your video.
+  </p>
+
+  <button id="previewVideo"
+    style="width:100%;padding:14px;margin-top:10px;
+    background:#9c82ff;color:#111;border:0;
+    border-radius:9px;font-weight:bold;">
+    ▶ Preview animated video
+  </button>
+
+  <button id="exportVideo"
+    style="width:100%;padding:14px;margin-top:10px;
+    background:#62d6a5;color:#111;border:0;
+    border-radius:9px;font-weight:bold;">
+    ↓ Export silent video (WebM)
+  </button>
+`;
+
+sceneOutput.appendChild(storyboard);
+
+const cards = storyboard.querySelector("#storyCards");
+
+if (!sceneList.length) {
+  cards.textContent = "No scene list was found in the AI response.";
+} else {
+  cards.innerHTML = sceneList.map((scene, index) => `
+    <div style="
+      padding:15px;margin:12px 0;
+      border:1px solid #45465b;
+      border-radius:12px;
+      background:linear-gradient(135deg,#28233d,#172b3b);
+    ">
+      <div style="color:#62d9df;font-weight:bold;">
+        SCENE ${index + 1}
+        · ${Number(scene.duration_seconds) || 5} seconds
+      </div>
+
+      <h3>${escapeHTML(
+        scene.visual_description ||
+        scene.visualDescription ||
+        scene.background ||
+        "Visual scene"
+      )}</h3>
+
+      <p style="color:#c5c5d2;">
+        <strong>Movement:</strong>
+        ${escapeHTML(scene.movement || scene.character_movement || "")}
+      </p>
+
+      <p style="color:#aaa;">
+        <strong>Camera:</strong>
+        ${escapeHTML(scene.camera || "")}
+      </p>
+
+      <p style="color:#aaa;">
+        <strong>Narration:</strong>
+        ${escapeHTML(scene.narration || "")}
+      </p>
+    </div>
+  `).join("");
+}
+
+const canvas = storyboard.querySelector("#videoCanvas");
+const ctx = canvas.getContext("2d");
+const status = storyboard.querySelector("#videoStatus");
+const previewButton = storyboard.querySelector("#previewVideo");
+const exportButton = storyboard.querySelector("#exportVideo");
+
+let animationFrame = null;
+
+const durations = sceneList.map(scene =>
+  Math.max(2, Number(scene.duration_seconds) || 5)
+);
+
+const totalDuration = durations.reduce((a, b) => a + b, 0);
+
+function wrapCanvasText(text, x, y, maxWidth, lineHeight) {
+  const words = String(text || "").split(/\s+/);
+  let line = "";
+
+  for (const word of words) {
+    const test = line ? line + " " + word : word;
+
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = word;
+      y += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+
+  if (line) ctx.fillText(line, x, y);
+}
+
+function drawVideoFrame(elapsed) {
+  let sceneIndex = 0;
+  let sceneStart = 0;
+
+  for (let i = 0; i < durations.length; i++) {
+    if (elapsed < sceneStart + durations[i]) {
+      sceneIndex = i;
+      break;
+    }
+    sceneStart += durations[i];
+  }
+
+  const scene = sceneList[sceneIndex];
+  if (!scene) return;
+
+  const localTime = elapsed - sceneStart;
+
+  const gradient = ctx.createLinearGradient(
+    0, 0, 720, 1280
+  );
+
+  const palettes = [
+    ["#493477", "#151d38"],
+    ["#9a466d", "#29213e"],
+    ["#07556b", "#111a38"],
+    ["#176d80", "#172b46"],
+    ["#b74b59", "#39223e"]
+  ];
+
+  const palette = palettes[sceneIndex % palettes.length];
+
+  gradient.addColorStop(0, palette[0]);
+  gradient.addColorStop(1, palette[1]);
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 720, 1280);
+
+  // Animated background particles
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 137 + elapsed * 18) % 720;
+    const y = (i * 211 + elapsed * 25) % 1280;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 3 + (i % 4), 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fill();
+  }
+
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px Arial";
+  ctx.fillText(
+    "VIRALMATE AI",
+    360,
+    100
+  );
+
+  ctx.font = "bold 42px Arial";
+  ctx.fillStyle = "#75e8e8";
+  ctx.fillText(
+    "SCENE " + (sceneIndex + 1),
+    360,
+    210
+  );
+
+  // Scene description
+  ctx.font = "bold 38px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  wrapCanvasText(
+    scene.visual_description ||
+    scene.visualDescription ||
+    scene.background ||
+    "Your AI-generated scene",
+    360,
+    390,
+    600,
+    55
+  );
+
+  // Movement instructions
+  ctx.font = "25px Arial";
+  ctx.fillStyle = "#e3e3ef";
+
+  wrapCanvasText(
+    scene.movement ||
+    scene.character_movement ||
+    "",
+    360,
+    700,
+    580,
+    39
+  );
+
+  // Narration captions
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(35, 1010, 650, 190);
+
+  ctx.font = "bold 29px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  wrapCanvasText(
+    scene.narration || "",
+    360,
+    1080,
+    570,
+    42
+  );
+
+  // Progress bar
+  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  ctx.fillRect(35, 1230, 650, 10);
+
+  ctx.fillStyle = "#62d9df";
+  ctx.fillRect(
+    35,
+    1230,
+    650 * Math.min(1, elapsed / totalDuration),
+    10
+  );
+}
+
+function runPreview(recording) {
+  if (!sceneList.length) {
+    alert("No visual scenes are available.");
+    return;
+  }
+
+  if (animationFrame) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  let recorder = null;
+  let chunks = [];
+
+  if (recording) {
+    if (!window.MediaRecorder || !canvas.captureStream) {
+      alert("Video recording is not supported by this browser.");
+      return;
+    }
+
+    const stream = canvas.captureStream(30);
+
+    let mimeType = "video/webm";
+
+    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+      mimeType = "video/webm;codecs=vp9";
+    } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+      mimeType = "video/webm;codecs=vp8";
+    }
+
+    try {
+      recorder = new MediaRecorder(stream, { mimeType });
+    } catch (error) {
+      alert("Your browser could not start video recording.");
+      return;
+    }
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "viralmate-video.webm";
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+      status.textContent = "Video export finished.";
+      exportButton.disabled = false;
+    };
+
+    recorder.start();
+  }
+
+  const startTime = performance.now();
+
+  previewButton.disabled = true;
+  exportButton.disabled = true;
+
+  status.textContent = recording
+    ? "Recording your video..."
+    : "Playing video preview...";
+
+  function frame(now) {
+    const elapsed = (now - startTime) / 1000;
+
+    drawVideoFrame(Math.min(elapsed, totalDuration));
+
+    if (elapsed < totalDuration) {
+      animationFrame = requestAnimationFrame(frame);
+    } else {
+      animationFrame = null;
+
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      }
+
+      previewButton.disabled = false;
+
+      if (!recording) {
+        exportButton.disabled = false;
+        status.textContent = "Preview finished.";
+      }
+    }
+  }
+
+  animationFrame = requestAnimationFrame(frame);
+}
+
+drawVideoFrame(0);
+
+previewButton.onclick = () => runPreview(false);
+
+exportButton.onclick = () => runPreview(true);
+        
 
         } catch (sceneError) {
           sceneStatus.textContent =
