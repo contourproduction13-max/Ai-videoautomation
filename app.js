@@ -175,6 +175,7 @@ function fieldStyle() {
   `;
 }
 
+
 async function callWorker(data) {
   const response = await fetch(WORKER_URL, {
     method: "POST",
@@ -184,14 +185,42 @@ async function callWorker(data) {
     body: JSON.stringify(data)
   });
 
-  const result = await response.json();
+  let result;
+
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error("The AI server returned an unreadable response. Please try again.");
+  }
+
+  const errorMessage = String(
+    result.error ||
+    result.message ||
+    result.details ||
+    ""
+  );
+
+  const isQuotaError =
+    response.status === 429 ||
+    /quota exceeded|RESOURCE_EXHAUSTED|free_tier_requests|rate limit/i.test(errorMessage);
+
+  if (isQuotaError) {
+    const quotaError = new Error(
+      "Google's free daily AI quota has been reached. Your saved script is safe. Please try again after the quota resets."
+    );
+
+    quotaError.isQuota = true;
+    throw quotaError;
+  }
 
   if (!response.ok || !result.success) {
-    throw new Error(result.error || "AI generation failed.");
+    throw new Error(
+      errorMessage || "AI generation failed. Please try again."
+    );
   }
 
   return result;
-}
+    }
 
 function viewProject(index) {
   const project = projects[index];
