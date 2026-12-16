@@ -584,6 +584,290 @@ function drawVideoFrame(elapsed) {
   if (!scene) return;
 
   const localTime = elapsed - sceneStart;
+  const motion = Math.sin(localTime * 2.5);
+  const bob = Math.sin(localTime * 3) * 9;
+
+  const description =
+    scene.visual_description ||
+    scene.visualDescription ||
+    scene.background ||
+    "A beautiful animated world";
+
+  const movement =
+    scene.movement ||
+    scene.character_movement ||
+    "";
+
+  const narration = scene.narration || "";
+
+  const words = (description + " " + movement).toLowerCase();
+
+  const palettes = [
+    ["#182b55", "#8b5bb5"],
+    ["#164d69", "#53a6a0"],
+    ["#633b73", "#d47b82"],
+    ["#173d57", "#6b8db5"],
+    ["#653f38", "#d39b68"]
+  ];
+
+  const palette = palettes[sceneIndex % palettes.length];
+
+  const gradient = ctx.createLinearGradient(0, 0, 720, 1280);
+  gradient.addColorStop(0, palette[0]);
+  gradient.addColorStop(1, palette[1]);
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 720, 1280);
+
+  // Sun or moon
+  ctx.beginPath();
+  ctx.arc(570, 260, 76, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,238,180,0.85)";
+  ctx.fill();
+
+  // Floating clouds
+  for (let i = 0; i < 4; i++) {
+    const x = ((i * 220 + elapsed * 12) % 950) - 100;
+    const y = 180 + i * 90;
+
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.arc(x, y, 35, 0, Math.PI * 2);
+    ctx.arc(x + 35, y - 15, 45, 0, Math.PI * 2);
+    ctx.arc(x + 75, y, 35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Distant hills
+  ctx.fillStyle = "rgba(15,35,65,0.55)";
+  ctx.beginPath();
+  ctx.moveTo(0, 690);
+  ctx.quadraticCurveTo(180, 480, 360, 690);
+  ctx.quadraticCurveTo(550, 470, 720, 690);
+  ctx.lineTo(720, 1050);
+  ctx.lineTo(0, 1050);
+  ctx.fill();
+
+  // Ground
+  ctx.fillStyle = "#172d3b";
+  ctx.fillRect(0, 930, 720, 350);
+
+  // Small scenery objects
+  if (
+    words.includes("city") ||
+    words.includes("building") ||
+    words.includes("street") ||
+    words.includes("town")
+  ) {
+    for (let i = 0; i < 6; i++) {
+      const x = i * 125;
+
+      ctx.fillStyle = "#263b59";
+      ctx.fillRect(x, 640 + (i % 3) * 65, 100, 300);
+
+      ctx.fillStyle = "#f8d58b";
+
+      for (let j = 0; j < 4; j++) {
+        ctx.fillRect(x + 18, 675 + j * 55 + (i % 3) * 65, 18, 25);
+        ctx.fillRect(x + 58, 675 + j * 55 + (i % 3) * 65, 18, 25);
+      }
+    }
+  }
+
+  if (
+    words.includes("forest") ||
+    words.includes("tree") ||
+    words.includes("nature")
+  ) {
+    for (let i = 0; i < 5; i++) {
+      const x = 40 + i * 150;
+
+      ctx.fillStyle = "#49362d";
+      ctx.fillRect(x, 720, 25, 230);
+
+      ctx.fillStyle = "#23775a";
+      ctx.beginPath();
+      ctx.arc(x + 12, 700, 75, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Cartoon character
+  const characterX = 360 + motion * 13;
+  const characterY = 810 + bob;
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.beginPath();
+  ctx.ellipse(characterX, 1025, 115, 25, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Legs
+  ctx.strokeStyle = "#25243d";
+  ctx.lineWidth = 30;
+  ctx.lineCap = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(characterX - 35, characterY + 100);
+  ctx.lineTo(characterX - 45 + motion * 8, 1010);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(characterX + 35, characterY + 100);
+  ctx.lineTo(characterX + 45 - motion * 8, 1010);
+  ctx.stroke();
+
+  // Shoes
+  ctx.fillStyle = "#f4e5d2";
+  ctx.beginPath();
+  ctx.ellipse(characterX - 55, 1015, 35, 17, 0, 0, Math.PI * 2);
+  ctx.ellipse(characterX + 55, 1015, 35, 17, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Arms
+  ctx.strokeStyle = "#f2b58e";
+  ctx.lineWidth = 27;
+
+  ctx.beginPath();
+  ctx.moveTo(characterX - 65, characterY + 5);
+  ctx.lineTo(characterX - 110, characterY + 100 + motion * 12);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(characterX + 65, characterY + 5);
+  ctx.lineTo(characterX + 110, characterY + 100 - motion * 12);
+  ctx.stroke();
+
+  // Body
+  ctx.fillStyle = "#ffb84d";
+  ctx.beginPath();
+  ctx.ellipse(
+    characterX,
+    characterY + 45,
+    83,
+    110,
+    0,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  // Neck
+  ctx.fillStyle = "#f2b58e";
+  ctx.fillRect(characterX - 23, characterY - 85, 46, 45);
+
+  // Head
+  ctx.fillStyle = "#f2b58e";
+  ctx.beginPath();
+  ctx.arc(characterX, characterY - 125, 75, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle = "#30243a";
+  ctx.beginPath();
+  ctx.arc(characterX, characterY - 155, 72, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(characterX - 42, characterY - 174, 35, 32, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(characterX + 35, characterY - 175, 35, 32, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes
+  ctx.fillStyle = "#29243b";
+
+  ctx.beginPath();
+  ctx.arc(characterX - 26, characterY - 125, 7, 0, Math.PI * 2);
+  ctx.arc(characterX + 26, characterY - 125, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Smile
+  ctx.strokeStyle = "#8a3946";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(characterX, characterY - 110, 20, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+
+  // Scene-specific floating symbols
+  const symbol = words.includes("money") || words.includes("business")
+    ? "$"
+    : words.includes("heart") || words.includes("love")
+    ? "♥"
+    : words.includes("space") || words.includes("planet")
+    ? "✦"
+    : words.includes("food") || words.includes("eat")
+    ? "★"
+    : "✧";
+
+  ctx.font = "bold 65px Arial";
+  ctx.fillStyle = "#fff2a8";
+  ctx.textAlign = "center";
+  ctx.fillText(symbol, 160, 570 + Math.sin(elapsed * 3) * 15);
+  ctx.fillText(symbol, 560, 690 + Math.cos(elapsed * 2) * 15);
+
+  // Brand
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.fillRect(25, 35, 300, 65);
+
+  ctx.font = "bold 30px Arial";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.fillText("VIRALMATE AI", 45, 78);
+
+  // Scene label
+  ctx.textAlign = "center";
+  ctx.font = "bold 27px Arial";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(
+    "SCENE " + (sceneIndex + 1),
+    360,
+    175
+  );
+
+  // Subtitle panel
+  ctx.fillStyle = "rgba(0,0,0,0.78)";
+  ctx.fillRect(25, 1080, 670, 155);
+
+  ctx.font = "bold 28px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  wrapCanvasText(
+    narration || description,
+    360,
+    1130,
+    600,
+    37
+  );
+
+  // Progress bar
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillRect(25, 1250, 670, 9);
+
+  ctx.fillStyle = "#65e6dc";
+  ctx.fillRect(
+    25,
+    1250,
+    670 * Math.min(1, elapsed / totalDuration),
+    9
+  );
+                                        }
+    
+function drawVideoFrame(elapsed) {
+  let sceneIndex = 0;
+  let sceneStart = 0;
+
+  for (let i = 0; i < durations.length; i++) {
+    if (elapsed < sceneStart + durations[i]) {
+      sceneIndex = i;
+      break;
+    }
+    sceneStart += durations[i];
+  }
+
+  const scene = sceneList[sceneIndex];
+  if (!scene) return;
+
+  const localTime = elapsed - sceneStart;
 
   const gradient = ctx.createLinearGradient(
     0, 0, 720, 1280
