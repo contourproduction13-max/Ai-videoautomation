@@ -1079,16 +1079,17 @@ exportButton.onclick = () => runPreview(true);
         JSON.stringify(project.scenes, null, 2);
 
     } catch (retryError) {
-      sceneStatus.textContent =
-        "Retry failed: " + retryError.message;
+  sceneStatus.textContent = retryError.message;
+  sceneStatus.style.color = "#ffadad";
 
-      sceneStatus.style.color = "#ffadad";
-
-      retryButton.disabled = false;
-      retryButton.textContent = "↻ Try Again";
+  if (retryError.isQuota) {
+    retryButton.disabled = true;
+    retryButton.textContent = "Daily AI quota reached";
+  } else {
+    retryButton.disabled = false;
+    retryButton.textContent = "↻ Try Again";
+  }
     }
-  };
-        }
 
         document.getElementById("copyDraft").onclick =
           async () => {
