@@ -1,4 +1,4 @@
-
+alert("VIRALMATE JavaScript loaded!");
 let selectedFormat = "Shorts";
 
 const niche = document.getElementById("niche");
