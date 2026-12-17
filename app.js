@@ -93,6 +93,7 @@ document.querySelectorAll(".format").forEach(button => {
 });
 
 generateBtn.addEventListener("click", () => {
+  alert("Generate button is connected!");
   const selectedNiche = customNiche.value.trim() || niche.value;
   const selectedTopic = topic.value.trim();
 
