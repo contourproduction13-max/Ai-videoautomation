@@ -882,32 +882,7 @@ function drawVideoFrame(elapsed) {
   );
                                         }
     
-function drawVideoFrame(elapsed) {
-  let sceneIndex = 0;
-  let sceneStart = 0;
 
-  for (let i = 0; i < durations.length; i++) {
-    if (elapsed < sceneStart + durations[i]) {
-      sceneIndex = i;
-      break;
-    }
-    sceneStart += durations[i];
-  }
-
-  const scene = sceneList[sceneIndex];
-  if (!scene) return;
-
-  const localTime = elapsed - sceneStart;
-
-  const gradient = ctx.createLinearGradient(
-    0, 0, 720, 1280
-  );
-
-  const palettes = [
-    ["#493477", "#151d38"],
-    ["#9a466d", "#29213e"],
-    ["#07556b", "#111a38"],
-    ["#176d80", "#172b46"],
 
 function runPreview(recording) {
   if (!sceneList.length) {
