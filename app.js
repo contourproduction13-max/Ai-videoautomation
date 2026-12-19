@@ -1107,3 +1107,110 @@ function deleteProject(index) {
 }
 
 renderProjects();
+
+/* VIRALMATE AI - AUDIO ENGINE V1 */
+
+const audioMode = document.getElementById("audioMode");
+const audioVoice = document.getElementById("audioVoice");
+const audioText = document.getElementById("audioText");
+const previewAudioBtn = document.getElementById("previewAudioBtn");
+const stopAudioBtn = document.getElementById("stopAudioBtn");
+const audioStatus = document.getElementById("audioStatus");
+
+const audioEngine = window.speechSynthesis;
+
+let availableAudioVoices = [];
+
+function loadAudioVoices() {
+  availableAudioVoices = audioEngine.getVoices();
+
+  audioVoice.innerHTML = "";
+
+  if (!availableAudioVoices.length) {
+    audioVoice.innerHTML =
+      '<option value="">No voices available</option>';
+    audioStatus.textContent = "Waiting for device voices...";
+    return;
+  }
+
+  availableAudioVoices.forEach((voice, index) => {
+    const option = document.createElement("option");
+
+    option.value = index;
+    option.textContent =
+      voice.name + " (" + voice.lang + ")";
+
+    audioVoice.appendChild(option);
+  });
+
+  audioStatus.textContent =
+    availableAudioVoices.length + " voices available";
+}
+
+if ("speechSynthesis" in window) {
+  loadAudioVoices();
+
+  audioEngine.onvoiceschanged = loadAudioVoices;
+} else {
+  audioStatus.textContent =
+    "Speech synthesis is not supported on this device.";
+}
+
+previewAudioBtn.onclick = () => {
+  const text = audioText.value.trim();
+
+  if (!text) {
+    audioStatus.textContent = "Enter narration first.";
+    return;
+  }
+
+  if (!availableAudioVoices.length) {
+    audioStatus.textContent = "No device voices available.";
+    return;
+  }
+
+  audioEngine.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  const selectedVoice =
+    availableAudioVoices[Number(audioVoice.value)];
+
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+    speech.lang = selectedVoice.lang;
+  }
+
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  speech.onstart = () => {
+    audioStatus.textContent = "Playing audio...";
+  };
+
+  speech.onend = () => {
+    audioStatus.textContent = "Audio preview completed.";
+  };
+
+  speech.onerror = (event) => {
+    audioStatus.textContent =
+      "Audio error: " + event.error;
+  };
+
+  audioEngine.speak(speech);
+};
+
+stopAudioBtn.onclick = () => {
+  audioEngine.cancel();
+  audioStatus.textContent = "Audio stopped.";
+};
+
+audioMode.onchange = () => {
+  audioEngine.cancel();
+
+  audioStatus.textContent =
+    audioMode.value === "characters"
+      ? "Character voice mode selected."
+      : "Narrator voice mode selected.";
+};
+
