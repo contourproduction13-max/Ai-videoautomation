@@ -755,3 +755,383 @@ async function generateScenes(project, output) {
     `;
 
     sceneOutput
+     
+    sceneOutput.appendChild(retry);
+
+    retry.onclick = () => generateScenes(project, output);
+
+  } finally {
+    continueButton.disabled = false;
+    continueButton.textContent = "Continue to visual production →";
+  }
+}
+
+/* HYBRID SCENE STYLE */
+
+function getSceneStyle(scene, project) {
+  const text = JSON.stringify(scene || {}).toLowerCase();
+
+  const cartoonWords = [
+    "cartoon", "funny", "comedy", "character",
+    "animation", "fantasy", "story", "robot"
+  ];
+
+  const realisticWords = [
+    "documentary", "realistic", "nature", "space",
+    "city", "history", "science", "landscape"
+  ];
+
+  const cartoonScore = cartoonWords.filter(w => text.includes(w)).length;
+  const realisticScore = realisticWords.filter(w => text.includes(w)).length;
+
+  if (cartoonScore > realisticScore) return "cartoon";
+  if (realisticScore > cartoonScore) return "realistic";
+
+  return project.visualStyle === "Animated cartoon style"
+    ? "cartoon"
+    : project.visualStyle === "Realistic cinematic style"
+      ? "realistic"
+      : "mixed";
+}
+
+/* READ GENERATED SCENES */
+
+function getSceneList(data) {
+  if (Array.isArray(data)) return data;
+
+  const candidates = [
+    data?.scenes,
+    data?.animationPlan?.scenes,
+    data?.result?.scenes,
+    data?.visualScenes,
+    data?.storyboard
+  ];
+
+  return candidates.find(Array.isArray) || [];
+}
+
+/* STORYBOARD RENDERER */
+
+function renderStoryboard(project, output) {
+  const container = output.querySelector("#sceneOutput");
+  if (!container) return;
+
+  const scenes = getSceneList(project.scenes);
+
+  if (!scenes.length) {
+    container.innerHTML = `
+      <p style="color:#ffadad;padding:12px;">
+        Scenes were generated, but the server response did not contain
+        a recognizable scene list. Your script is safe.
+      </p>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="margin-top:25px;">
+      <h2>🎬 Hybrid Video Studio</h2>
+      <p style="color:#aaa;margin:8px 0 16px;">
+        ${scenes.length} scenes · Automatic visual selection
+      </p>
+
+      <div id="sceneCards"></div>
+
+      <canvas id="videoCanvas"
+        width="720" height="1280"
+        style="width:100%;max-width:360px;display:block;
+        margin:20px auto;background:#10121b;border-radius:12px;">
+      </canvas>
+
+      <button id="previewVideo"
+        style="width:100%;padding:14px;background:#9c82ff;
+        color:#111;border:0;border-radius:9px;font-weight:bold;">
+        ▶ Preview animated video
+      </button>
+
+      <button id="exportVideo"
+        style="width:100%;padding:14px;margin-top:10px;
+        background:#62d6a5;color:#111;border:0;
+        border-radius:9px;font-weight:bold;">
+        ↓ Export silent video
+      </button>
+
+      <p id="videoStatus" style="color:#aaa;margin-top:12px;"></p>
+    </div>
+  `;
+
+  const cards = container.querySelector("#sceneCards");
+
+  scenes.forEach((scene, index) => {
+    const description =
+      scene.description ||
+      scene.visual ||
+      scene.prompt ||
+      scene.action ||
+      scene.text ||
+      "Visual scene";
+
+    const style = getSceneStyle(scene, project);
+
+    const card = document.createElement("div");
+    card.style.cssText = `
+      padding:14px;margin:10px 0;
+      background:#191d2a;border:1px solid #45465b;
+      border-radius:10px;
+    `;
+
+    const heading = document.createElement("strong");
+    heading.textContent = `Scene ${index + 1} · ${style}`;
+
+    const detail = document.createElement("p");
+    detail.textContent = description;
+    detail.style.cssText = "color:#ccc;margin-top:8px;";
+
+    card.append(heading, detail);
+    cards.appendChild(card);
+  });
+
+  setupVideoPreview(container, scenes, project);
+}
+
+/* CANVAS VIDEO PREVIEW AND EXPORT */
+
+function setupVideoPreview(container, scenes, project) {
+  const canvas = container.querySelector("#videoCanvas");
+  const ctx = canvas.getContext("2d");
+  const status = container.querySelector("#videoStatus");
+
+  let running = false;
+  let frame = 0;
+  let animationId = null;
+  let startTime = 0;
+
+  const durationSeconds =
+    parseInt(project.videoDuration, 10) || 30;
+
+  const sceneDuration = Math.max(
+    2,
+    durationSeconds / scenes.length
+  );
+
+  function drawScene(timestamp) {
+    if (!running) return;
+
+    if (!startTime) startTime = timestamp;
+
+    const elapsed = (timestamp - startTime) / 1000;
+    const sceneIndex = Math.min(
+      scenes.length - 1,
+      Math.floor(elapsed / sceneDuration)
+    );
+
+    const scene = scenes[sceneIndex] || {};
+    const style = getSceneStyle(scene, project);
+
+    const description =
+      scene.description ||
+      scene.visual ||
+      scene.prompt ||
+      scene.action ||
+      scene.text ||
+      project.topic;
+
+    const progress = (elapsed % sceneDuration) / sceneDuration;
+
+    ctx.clearRect(0, 0, 720, 1280);
+
+    const gradient = ctx.createLinearGradient(0, 0, 720, 1280);
+
+    if (style === "cartoon") {
+      gradient.addColorStop(0, "#5c3b9e");
+      gradient.addColorStop(1, "#172a50");
+    } else if (style === "realistic") {
+      gradient.addColorStop(0, "#173a4c");
+      gradient.addColorStop(1, "#10121b");
+    } else {
+      gradient.addColorStop(0, "#314b70");
+      gradient.addColorStop(1, "#512e70");
+    }
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 720, 1280);
+
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.arc(
+      360,
+      470,
+      180 + Math.sin(progress * Math.PI * 2) * 12,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    if (style === "cartoon" || style === "mixed") {
+      const bounce = Math.sin(progress * Math.PI * 2) * 15;
+
+      ctx.fillStyle = "#ffcf75";
+      ctx.beginPath();
+      ctx.arc(360, 480 + bounce, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#222";
+      ctx.beginPath();
+      ctx.arc(330, 465 + bounce, 9, 0, Math.PI * 2);
+      ctx.arc(390, 465 + bounce, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(360, 495 + bounce, 30, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.font = "bold 110px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("✦", 360, 520);
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 35px Arial";
+    ctx.fillText(
+      `SCENE ${sceneIndex + 1} / ${scenes.length}`,
+      360,
+      160
+    );
+
+    ctx.fillStyle = "rgba(0,0,0,0.78)";
+    ctx.fillRect(35, 880, 650, 250);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "27px Arial";
+
+    const words = String(description).split(/\s+/);
+    let line = "";
+    let y = 950;
+
+    words.forEach(word => {
+      const test = line + word + " ";
+
+      if (ctx.measureText(test).width > 590 && line) {
+        ctx.fillText(line, 360, y);
+        line = word + " ";
+        y += 42;
+      } else {
+        line = test;
+      }
+    });
+
+    if (line && y < 1100) ctx.fillText(line, 360, y);
+
+    if (elapsed >= durationSeconds) {
+      running = false;
+      status.textContent = "Preview completed.";
+      return;
+    }
+
+    animationId = requestAnimationFrame(drawScene);
+  }
+
+  function startPreview() {
+    if (animationId) cancelAnimationFrame(animationId);
+
+    running = true;
+    startTime = 0;
+    status.textContent = "Playing animated storyboard preview...";
+
+    animationId = requestAnimationFrame(drawScene);
+  }
+
+  container.querySelector("#previewVideo").onclick = startPreview;
+
+  container.querySelector("#exportVideo").onclick = () => {
+    if (!canvas.captureStream || !window.MediaRecorder) {
+      status.textContent = "Video export is not supported on this browser.";
+      return;
+    }
+
+    if (running) {
+      running = false;
+      cancelAnimationFrame(animationId);
+    }
+
+    startPreview();
+
+    const stream = canvas.captureStream(24);
+
+    const mimeType = [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm"
+    ].find(type => MediaRecorder.isTypeSupported(type));
+
+    const recorder = new MediaRecorder(
+      stream,
+      mimeType ? { mimeType } : {}
+    );
+
+    const chunks = [];
+
+    recorder.ondataavailable = event => {
+      if (event.data.size) chunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop());
+
+      const blob = new Blob(chunks, {
+        type: recorder.mimeType || "video/webm"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "viralmate-video.webm";
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+
+      status.textContent =
+        "Video exported. This version contains animation and subtitles, but no narration audio.";
+    };
+
+    recorder.start();
+
+    setTimeout(() => {
+      if (recorder.state !== "inactive") recorder.stop();
+    }, (durationSeconds + 1) * 1000);
+
+    status.textContent = "Exporting video...";
+  };
+}
+
+/* PROJECT ACTIONS */
+
+function viewProject(index) {
+  const project = projects[index];
+  if (!project) return;
+
+  const existing = document.getElementById("creatorWorkspace");
+
+  if (existing) existing.remove();
+
+  const workspace = document.createElement("div");
+  workspace.id = "creatorWorkspace";
+  document.body.appendChild(workspace);
+
+  workspace.textContent = "Please reopen this project from the project list.";
+}
+
+function deleteProject(index) {
+  if (!confirm("Delete this project?")) return;
+
+  projects.splice(index, 1);
+  saveProjects();
+  renderProjects();
+}
+
+renderProjects();
+
