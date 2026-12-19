@@ -104,6 +104,39 @@
           <h2>Recent projects</h2>
         </div>
       </div>
+      
+<section id="audioStudio" class="audio-studio">
+  <h2>🎙️ AI Audio Studio</h2>
+  <p>Create voices for your videos</p>
+
+  <label>Voice Mode</label>
+  <select id="audioMode">
+    <option value="narrator">Natural Narrator</option>
+    <option value="characters">Multiple Characters</option>
+  </select>
+
+  <label>Select Voice</label>
+  <select id="audioVoice">
+    <option value="">Loading voices...</option>
+  </select>
+
+  <label>Test Narration</label>
+  <textarea
+    id="audioText"
+    placeholder="Enter your narration or character dialogue..."
+  ></textarea>
+
+  <button id="previewAudioBtn">
+    ▶ Preview Voice
+  </button>
+
+  <button id="stopAudioBtn">
+    ■ Stop Audio
+  </button>
+
+  <p id="audioStatus">Audio engine ready</p>
+</section>
+      
       <div id="projects">
         <div class="empty">
           <div class="empty-icon">▤</div>
