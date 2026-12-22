@@ -1,79 +1,571 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10121b">
-  <meta name="description" content="VIRALMATE AI Creator Studio — plan, script and produce videos.">
-  <title>VIRALMATE AI - Creator Studio</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10121b">
+
+<title>VIRALMATE AI — AI Video Creation Platform</title>
+
+<meta name="description" content="Create extraordinary videos with AI. Discover characters, animation styles, creative tools and production studios powered by DORA.">
+
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">V</div>
-      <div><h2>VIRALMATE <span>AI</span></h2><small>YOUR AI CREATOR STUDIO</small></div>
-    </div>
-    <div class="status"><span class="dot"></span> SYSTEM READY</div>
-  </header>
 
-  <main>
-    <section class="welcome">
-      <p class="eyebrow">WELCOME TO YOUR STUDIO</p>
-      <h1>Create content.<br><span>Grow without limits.</span></h1>
-      <p class="intro">Research ideas, develop scripts and build videos for any YouTube niche using AI.</p>
-    </section>
+<div class="app-shell">
 
-    <section class="stats">
-      <div class="stat-card"><span>PROJECTS</span><strong id="projectCount">0</strong></div>
-      <div class="stat-card"><span>VIDEOS PLANNED</span><strong id="videoCount">0</strong></div>
-    </section>
+<!-- SIDEBAR -->
 
-    <section class="creator panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">CONTENT ENGINE</p><h2>Create a new video</h2></div>
-        <div class="sparkle">✦</div>
-      </div>
-      <label for="niche">Choose your content niche</label>
-      <select id="niche">
-        <option value="Trending topics">Discover trending topics</option>
-        <option>Science and technology</option><option>Entertainment</option>
-        <option>Business and finance</option><option>Education</option>
-        <option>History and mysteries</option><option>Travel and lifestyle</option>
-        <option>Health and fitness</option><option>Gaming</option>
-        <option>News and current affairs</option><option>Motivation and storytelling</option>
-        <option>Food and cooking</option><option>Other / Custom niche</option>
-      </select>
-      <label for="customNiche">Custom niche (optional)</label>
-      <input id="customNiche" placeholder="Enter your own niche">
-      <label>Choose video format</label>
-      <div class="format-options">
-        <button type="button" class="format active" data-format="Shorts"><span>▯</span><strong>YouTube Shorts</strong><small>Vertical videos</small></button>
-        <button type="button" class="format" data-format="Long Video"><span>▭</span><strong>Long videos</strong><small>Full-length videos</small></button>
-      </div>
-      <label for="topic">Video topic</label>
-      <input id="topic" placeholder="Example: Secrets of the universe">
-      <button type="button" id="generateBtn" class="primary">✦ Create project</button>
-      <p class="note">Your creative journey starts here.</p>
-    </section>
+<aside class="sidebar" id="sidebar">
 
-    <section class="panel">
-      <div class="section-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Recent projects</h2></div></div>
-      <div id="projects"><div class="empty"><div class="empty-icon">▤</div><p>No projects yet</p><small>Your generated video plans will appear here.</small></div></div>
-    </section>
-
-    <section class="panel roadmap">
-      <p class="eyebrow">THE BIGGER PICTURE</p><h2>Our AI engines</h2>
-      <div class="engine"><span>01</span><div><b>Trend Intelligence</b><small>Discover content opportunities</small></div><em>PLANNED</em></div>
-      <div class="engine"><span>02</span><div><b>AI Script Writer</b><small>Research and storytelling</small></div><em>ACTIVE</em></div>
-      <div class="engine"><span>03</span><div><b>Video Production</b><small>Voice, visuals and editing</small></div><em>IN DEVELOPMENT</em></div>
-      <div class="engine"><span>04</span><div><b>YouTube Publisher</b><small>Review and publish</small></div><em>PLANNED</em></div>
-      <div class="engine"><span>05</span><div><b>Performance Brain</b><small>Learn from channel analytics</small></div><em>PLANNED</em></div>
-    </section>
-  </main>
-  <footer>VIRALMATE AI · BUILT FOR CREATORS</footer>
+<div class="brand">
+<div class="brand-icon">V</div>
+<div>
+<h2>VIRALMATE</h2>
+<span>AI CREATOR PLATFORM</span>
 </div>
-<script src="app.js?v=4" defer></script>
+</div>
+
+<div class="nav-label">WORKSPACE</div>
+
+<nav class="main-nav">
+
+<button class="nav-item active" data-page="home">
+<span>⌂</span> Home
+</button>
+
+<button class="nav-item" data-page="marketplace">
+<span>◈</span> Marketplace
+</button>
+
+<button class="nav-item" data-page="dora">
+<span>✧</span> DORA Intelligence
+</button>
+
+<button class="nav-item" data-page="studios">
+<span>▦</span> Creative Studios
+</button>
+
+<div class="nav-label">YOUR CREATION</div>
+
+<button class="nav-item" data-page="projects">
+<span>▤</span> My Projects
+</button>
+
+<button class="nav-item" data-page="library">
+<span>◇</span> Asset Library
+</button>
+
+<button class="nav-item" data-page="showcase">
+<span>▶</span> Animation Showcase
+</button>
+
+<div class="nav-label">ACCOUNT</div>
+
+<button class="nav-item" data-page="subscription">
+<span>♛</span> Plans & Credits
+</button>
+
+<button class="nav-item" data-page="settings">
+<span>⚙</span> Settings
+</button>
+
+</nav>
+
+<div class="sidebar-bottom">
+<div class="dora-mini">
+<div class="dora-avatar">D</div>
+<div>
+<strong>Powered by DORA</strong>
+<small>Your creative companion</small>
+</div>
+</div>
+</div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main-area">
+
+<header class="topbar">
+
+<button class="menu-button" id="menuButton">☰</button>
+
+<div class="breadcrumb">
+<span>VIRALMATE</span>
+<span>/</span>
+<strong id="pageTitle">Home</strong>
+</div>
+
+<div class="top-actions">
+<div class="credit-display">
+<span>✧</span>
+<strong id="creditBalance">Free Preview</strong>
+</div>
+
+<button class="profile-button" data-page="settings">
+<span>U</span>
+</button>
+</div>
+
+</header>
+
+<!-- HOME PAGE -->
+
+<section class="page active" id="page-home">
+
+<div class="welcome-section">
+<div>
+<span class="eyebrow">YOUR AI CREATOR STUDIO</span>
+<h1>Bring your ideas<br>to <span>life.</span></h1>
+<p>Discover, create and produce extraordinary videos with DORA.</p>
+</div>
+</div>
+
+<div class="hero-card">
+
+<div class="hero-content">
+<span class="hero-tag">✧ MEET YOUR CREATIVE INTELLIGENCE</span>
+<h2>Meet DORA.</h2>
+<p>Your intelligent creative companion. Describe your vision and let DORA help plan your next creation.</p>
+<button class="primary-button" data-page="dora">
+Start with DORA →
+</button>
+</div>
+
+<div class="hero-mascot">
+<div class="mascot-orbit"></div>
+<div class="mascot-placeholder">D</div>
+<span>YOUR AI COMPANION</span>
+</div>
+
+</div>
+
+<div class="section-heading">
+<div>
+<span class="eyebrow">CREATE SOMETHING AMAZING</span>
+<h2>Creative Studios</h2>
+</div>
+<button class="text-button" data-page="studios">Explore all →</button>
+</div>
+
+<div class="studio-grid">
+
+<button class="studio-card" data-studio="video">
+<div class="studio-icon">▶</div>
+<h3>Video Studio</h3>
+<p>Transform ideas into videos.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+<button class="studio-card" data-studio="animation">
+<div class="studio-icon">✧</div>
+<h3>Animation Studio</h3>
+<p>Bring characters and scenes to life.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+<button class="studio-card" data-studio="image">
+<div class="studio-icon">▧</div>
+<h3>Image Studio</h3>
+<p>Create and develop visual assets.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+<button class="studio-card" data-studio="character">
+<div class="studio-icon">♙</div>
+<h3>Character Studio</h3>
+<p>Build your own characters.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+<button class="studio-card" data-studio="voice">
+<div class="studio-icon">♫</div>
+<h3>Voice Studio</h3>
+<p>Explore narration and dialogue.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+<button class="studio-card" data-studio="editor">
+<div class="studio-icon">▤</div>
+<h3>Editing Studio</h3>
+<p>Organise and refine your videos.</p>
+<span class="card-status">Studio workspace</span>
+</button>
+
+</div>
+
+<div class="section-heading">
+<div>
+<span class="eyebrow">DISCOVER YOUR TOOLS</span>
+<h2>Creator Marketplace</h2>
+</div>
+<button class="text-button" data-page="marketplace">Explore marketplace →</button>
+</div>
+
+<div class="market-grid">
+
+<button class="market-card" data-category="characters">
+<div class="market-visual character-visual">♙</div>
+<h3>Characters & Avatars</h3>
+<p>Discover creative identities.</p>
+</button>
+
+<button class="market-card" data-category="animation">
+<div class="market-visual animation-visual">✧</div>
+<h3>Animation Styles</h3>
+<p>Find your visual language.</p>
+</button>
+
+<button class="market-card" data-category="voices">
+<div class="market-visual voice-visual">♫</div>
+<h3>Voices & Audio</h3>
+<p>Give your stories a voice.</p>
+</button>
+
+<button class="market-card" data-category="templates">
+<div class="market-visual template-visual">▦</div>
+<h3>Video Templates</h3>
+<p>Explore creative starting points.</p>
+</button>
+
+</div>
+
+<div class="section-heading">
+<div>
+<span class="eyebrow">YOUR WORKSPACE</span>
+<h2>Recent Projects</h2>
+</div>
+<button class="text-button" data-page="projects">View all →</button>
+</div>
+
+<div id="projectsContainer" class="projects-container">
+<div class="empty-state">
+<div>▤</div>
+<h3>Your creative journey starts here.</h3>
+<p>Your projects will appear here when you create them.</p>
+<button class="secondary-button" data-page="dora">Create your first project</button>
+</div>
+</div>
+
+</section>
+
+<!-- MARKETPLACE -->
+
+<section class="page" id="page-marketplace">
+
+<div class="page-intro">
+<span class="eyebrow">DISCOVER YOUR CREATIVE WORLD</span>
+<h1>Creator <span>Marketplace.</span></h1>
+<p>Explore the creative resources that help bring your ideas to life.</p>
+</div>
+
+<div class="marketplace-banner">
+<h2>One creative universe.</h2>
+<p>Characters, voices, styles, templates and more.</p>
+</div>
+
+<div class="section-heading">
+<h2>Explore categories</h2>
+</div>
+
+<div class="market-grid marketplace-categories">
+
+<button class="market-card" data-category="characters">
+<div class="market-visual character-visual">♙</div>
+<h3>Characters & Avatars</h3>
+<p>Custom creative characters.</p>
+</button>
+
+<button class="market-card" data-category="animation">
+<div class="market-visual animation-visual">✧</div>
+<h3>Animation Styles</h3>
+<p>2D, 3D, anime and more.</p>
+</button>
+
+<button class="market-card" data-category="voices">
+<div class="market-visual voice-visual">♫</div>
+<h3>Voices & Audio</h3>
+<p>Narration and sound.</p>
+</button>
+
+<button class="market-card" data-category="templates">
+<div class="market-visual template-visual">▦</div>
+<h3>Templates</h3>
+<p>Creative video starting points.</p>
+</button>
+
+</div>
+
+<div id="marketplaceResults" class="marketplace-results"></div>
+
+</section>
+
+<!-- DORA -->
+
+<section class="page" id="page-dora">
+
+<div class="dora-page">
+
+<div class="dora-profile">
+<div class="dora-large">D</div>
+<span class="eyebrow">VIRALMATE INTELLIGENCE</span>
+<h1>I'm <span>DORA.</span></h1>
+<p>Your intelligent creative companion.</p>
+</div>
+
+<div class="dora-chat">
+
+<div class="dora-message">
+<strong>DORA</strong>
+<p>Hello, creator! Tell me what you want to make. I'll help you develop the idea and plan your production.</p>
+</div>
+
+<div class="quick-prompts">
+<button class="prompt-button">Create an animated story</button>
+<button class="prompt-button">Make a YouTube Short</button>
+<button class="prompt-button">Create a cinematic video</button>
+<button class="prompt-button">Help me choose a video style</button>
+</div>
+
+<div id="doraConversation" class="dora-conversation"></div>
+
+<form id="doraForm" class="dora-input-area">
+<input id="doraInput" type="text" placeholder="Describe the video you want to create..." autocomplete="off">
+<button type="submit" class="primary-button">Send →</button>
+</form>
+
+<p class="disclaimer">DORA's local preview is available now. Connected AI intelligence will be activated during backend integration.</p>
+
+</div>
+</div>
+
+</section>
+
+<!-- STUDIOS -->
+
+<section class="page" id="page-studios">
+
+<div class="page-intro">
+<span class="eyebrow">YOUR PRODUCTION ENVIRONMENT</span>
+<h1>Creative <span>Studios.</span></h1>
+<p>Every part of your video creation workflow, together.</p>
+</div>
+
+<div id="studioDirectory" class="studio-grid">
+
+<button class="studio-card" data-studio="video">
+<div class="studio-icon">▶</div>
+<h3>Video Studio</h3>
+<p>Text-to-video and image-to-video workflows.</p>
+</button>
+
+<button class="studio-card" data-studio="animation">
+<div class="studio-icon">✧</div>
+<h3>Animation Studio</h3>
+<p>Animation styles, movement and scenes.</p>
+</button>
+
+<button class="studio-card" data-studio="image">
+<div class="studio-icon">▧</div>
+<h3>Image Studio</h3>
+<p>Visual creation and image development.</p>
+</button>
+
+<button class="studio-card" data-studio="character">
+<div class="studio-icon">♙</div>
+<h3>Character Studio</h3>
+<p>Character identities and consistency.</p>
+</button>
+
+<button class="studio-card" data-studio="voice">
+<div class="studio-icon">♫</div>
+<h3>Voice Studio</h3>
+<p>Narration, dialogue and audio.</p>
+</button>
+
+<button class="studio-card" data-studio="editor">
+<div class="studio-icon">▤</div>
+<h3>Editing Studio</h3>
+<p>Timeline, subtitles and video editing.</p>
+</button>
+
+</div>
+
+<div id="studioWorkspace"></div>
+
+</section>
+
+<!-- PROJECTS -->
+
+<section class="page" id="page-projects">
+
+<div class="page-intro">
+<span class="eyebrow">YOUR CREATIVE HISTORY</span>
+<h1>My <span>Projects.</span></h1>
+<p>Manage your ideas and production projects.</p>
+</div>
+
+<div id="allProjects" class="projects-container">
+<div class="empty-state">
+<h3>No projects yet.</h3>
+<p>Your saved projects will appear here.</p>
+</div>
+</div>
+
+</section>
+
+<!-- LIBRARY -->
+
+<section class="page" id="page-library">
+
+<div class="page-intro">
+<span class="eyebrow">YOUR CREATIVE ASSETS</span>
+<h1>Asset <span>Library.</span></h1>
+<p>A shared home for your creative resources.</p>
+</div>
+
+<div id="assetLibrary" class="empty-state">
+<div>◇</div>
+<h3>Your library is ready.</h3>
+<p>Saved characters, images, voices and other assets will appear here as those features are implemented.</p>
+</div>
+
+</section>
+
+<!-- SHOWCASE -->
+
+<section class="page" id="page-showcase">
+
+<div class="page-intro">
+<span class="eyebrow">FIND YOUR VISUAL STYLE</span>
+<h1>Animation <span>Showcase.</span></h1>
+<p>Explore different visual worlds for your next creation.</p>
+</div>
+
+<div id="animationGallery" class="animation-gallery">
+
+<div class="animation-style-card">
+<div class="style-preview">2D</div>
+<h3>2D Cartoon</h3>
+<p>Expressive characters and colourful illustrated worlds.</p>
+<button class="secondary-button" data-style="2D Cartoon">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">3D</div>
+<h3>3D Cartoon</h3>
+<p>Three-dimensional characters and environments.</p>
+<button class="secondary-button" data-style="3D Cartoon">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">AN</div>
+<h3>Anime</h3>
+<p>Stylised characters and expressive animation.</p>
+<button class="secondary-button" data-style="Anime">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">RC</div>
+<h3>Realistic Cinematic</h3>
+<p>Film-inspired visual storytelling.</p>
+<button class="secondary-button" data-style="Realistic Cinematic">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">MG</div>
+<h3>Motion Graphics</h3>
+<p>Animated typography, graphics and visual effects.</p>
+<button class="secondary-button" data-style="Motion Graphics">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">SM</div>
+<h3>Stop Motion</h3>
+<p>A handcrafted frame-by-frame aesthetic.</p>
+<button class="secondary-button" data-style="Stop Motion">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">25</div>
+<h3>2.5D Animation</h3>
+<p>Layered depth and camera movement.</p>
+<button class="secondary-button" data-style="2.5D Animation">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">WB</div>
+<h3>Whiteboard</h3>
+<p>Illustrated educational storytelling.</p>
+<button class="secondary-button" data-style="Whiteboard">Explore style</button>
+</div>
+
+<div class="animation-style-card">
+<div class="style-preview">PX</div>
+<h3>Pixel Art</h3>
+<p>Retro-inspired animated worlds.</p>
+<button class="secondary-button" data-style="Pixel Art">Explore style</button>
+</div>
+
+</div>
+
+</section>
+
+<!-- SUBSCRIPTION -->
+
+<section class="page" id="page-subscription">
+
+<div class="page-intro">
+<span class="eyebrow">YOUR CREATOR ACCOUNT</span>
+<h1>Plans & <span>Credits.</span></h1>
+<p>Understand your production needs and choose a suitable plan.</p>
+</div>
+
+<div class="subscription-note">
+<h2>Choose a plan that fits your creativity.</h2>
+<p>DORA will help estimate your production needs before recommending a subscription.</p>
+<button class="primary-button" data-page="dora">Ask DORA for advice →</button>
+</div>
+
+<div class="plans-placeholder">
+<h3>Subscription plans are being prepared.</h3>
+<p>Pricing and credit allowances will be displayed after actual engine costs have been tested. No payment is collected in this preview.</p>
+</div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="page-settings">
+
+<div class="page-intro">
+<span class="eyebrow">YOUR EXPERIENCE</span>
+<h1>Account <span>Settings.</span></h1>
+<p>Manage your creator workspace.</p>
+</div>
+
+<div class="settings-card">
+<h3>VIRALMATE AI</h3>
+<p>Version 2.0 — Frontend development preview</p>
+<p>Powered by DORA.</p>
+</div>
+
+</section>
+
+<footer class="app-footer">
+<strong>VIRALMATE AI</strong>
+<span>AI Video Creation Platform · Powered by DORA</span>
+</footer>
+
+</main>
+</div>
+
+<script src="app.js"></script>
+
 </body>
 </html>
