@@ -348,17 +348,53 @@ function setupProjectActions() {
   });
 }
 
+
 /* ==========================================
-   DORA CREATOR COMPANION
+   DORA CREATOR ADVISOR 1.0
+   MEMORY + PRODUCTION PLANNER
 ========================================== */
+
+const DORA_MEMORY_KEY = "viralmate_dora_memory";
+
+let doraSession = {
+  topic: "",
+  format: "YouTube Shorts",
+  duration: "30 seconds",
+  style: "2D Cartoon",
+  audience: "General audience",
+  lastPlan: null
+};
+
+function loadDoraMemory() {
+  try {
+    const saved = localStorage.getItem(DORA_MEMORY_KEY);
+    if (saved) {
+      doraSession = {
+        ...doraSession,
+        ...JSON.parse(saved)
+      };
+    }
+  } catch (error) {
+    console.warn("DORA memory unavailable:", error);
+  }
+}
+
+function saveDoraMemory() {
+  try {
+    localStorage.setItem(
+      DORA_MEMORY_KEY,
+      JSON.stringify(doraSession)
+    );
+  } catch (error) {
+    console.warn("DORA memory could not be saved.");
+  }
+}
 
 function addDoraMessage(message, sender = "DORA") {
   const conversation = document.getElementById("doraConversation");
-
   if (!conversation) return;
 
   const element = document.createElement("div");
-
   element.className = "dora-message";
 
   const heading = document.createElement("strong");
@@ -374,64 +410,213 @@ function addDoraMessage(message, sender = "DORA") {
   conversation.scrollTop = conversation.scrollHeight;
 }
 
-function doraLocalResponse(message) {
+function doraDetectSettings(message) {
   const text = message.toLowerCase();
 
-  if (
-    text.includes("animated") ||
-    text.includes("cartoon") ||
-    text.includes("anime")
-  ) {
-    return "That sounds like a great animation project! I recommend exploring our Animation Showcase first. We can plan your characters, visual style, scenes and narration before production.";
+  const duration = text.match(
+    /\b(15|30|45|60|90)\s*(?:seconds|second|secs|sec|s)\b/
+  );
+
+  if (duration) {
+    doraSession.duration = duration[1] + " seconds";
   }
 
-  if (
-    text.includes("short") ||
-    text.includes("youtube")
-  ) {
-    return "Let's develop a YouTube video! Consider your audience, opening hook, storytelling structure and ending. You can create a project draft now, then connect the production engines when they're available.";
+  if (text.includes("long-form") || text.includes("long video")) {
+    doraSession.format = "YouTube Long-form";
+  } else if (text.includes("short")) {
+    doraSession.format = "YouTube Shorts";
   }
 
-  if (
-    text.includes("cinematic") ||
-    text.includes("realistic")
-  ) {
-    return "A cinematic production needs a visual direction, scene composition, camera movement and sound design. Explore Realistic Cinematic in our Animation Showcase.";
+  if (text.includes("anime")) {
+    doraSession.style = "Anime";
+  } else if (text.includes("3d cartoon")) {
+    doraSession.style = "3D Cartoon";
+  } else if (text.includes("realistic") || text.includes("cinematic")) {
+    doraSession.style = "Realistic Cinematic";
+  } else if (text.includes("motion graphics")) {
+    doraSession.style = "Motion Graphics";
+  } else if (text.includes("2d") || text.includes("cartoon")) {
+    doraSession.style = "2D Cartoon";
   }
 
-  if (
-    text.includes("subscription") ||
-    text.includes("plan") ||
-    text.includes("price")
-  ) {
-    return "I can help you think about production requirements. The subscription advisor will eventually compare your expected generation usage with actual plan allowances. No need to buy a bigger plan if a smaller one meets your needs.";
+  saveDoraMemory();
+}
+
+function doraIsFollowUp(message) {
+  const text = message.toLowerCase().trim();
+
+  const followUps = [
+    "yes",
+    "yes please",
+    "sure",
+    "generate",
+    "generate it",
+    "create it",
+    "make it",
+    "go ahead",
+    "do it",
+    "continue",
+    "proceed",
+    "make it shorter",
+    "make it longer",
+    "change the style",
+    "use this",
+    "that sounds good"
+  ];
+
+  return followUps.some(item => text.includes(item));
+}
+
+function doraBuildProductionPlan(topic) {
+  const lower = topic.toLowerCase();
+
+  const isRobot = lower.includes("robot");
+  const isEarth = lower.includes("earth");
+  const isAnimal = /animal|dog|cat|lion|bird/.test(lower);
+
+  const hero = isRobot ? "A curious little robot" :
+    isAnimal ? "A curious animal" : "Our main character";
+
+  const location = isEarth ? "the beautiful planet Earth" :
+    "a mysterious new world";
+
+  const scenes = [
+    {
+      time: "0–5 seconds",
+      title: "The Hook",
+      visual: hero + " discovers something unexpected.",
+      narration: "What if everything you knew was about to change?"
+    },
+    {
+      time: "5–12 seconds",
+      title: "The Discovery",
+      visual: hero + " explores " + location + ".",
+      narration: "A whole new world was waiting to be discovered."
+    },
+    {
+      time: "12–22 seconds",
+      title: "The Adventure",
+      visual: "The character encounters something fascinating and reacts with excitement.",
+      narration: "Every little discovery revealed something extraordinary."
+    },
+    {
+      time: "22–30 seconds",
+      title: "The Ending",
+      visual: "A beautiful final shot showing the character looking toward the horizon.",
+      narration: "And that was only the beginning."
+    }
+  ];
+
+  const script = scenes.map(scene =>
+    scene.time + " — " + scene.title + "\n" +
+    "Visual: " + scene.visual + "\n" +
+    "Narration: " + scene.narration
+  ).join("\n\n");
+
+  return {
+    title: isRobot && isEarth
+      ? "A Little Robot Discovers Earth"
+      : topic.slice(0, 65),
+    topic,
+    format: doraSession.format,
+    duration: doraSession.duration,
+    style: doraSession.style,
+    audience: doraSession.audience,
+    characters: [hero],
+    scenes,
+    script,
+    music: "Original uplifting cinematic background music",
+    status: "Plan ready for review"
+  };
+}
+
+function doraGenerateProject() {
+  const plan = doraBuildProductionPlan(doraSession.topic);
+
+  const project = createProject(plan.title, {
+    format: plan.format,
+    style: plan.style,
+    videoDuration: plan.duration
+  });
+
+  if (!project) {
+    addDoraMessage("I couldn't save this project. Please check your device storage.");
+    return;
   }
 
-  if (
-    text.includes("character") ||
-    text.includes("avatar")
-  ) {
-    return "Let's start with a character identity! Think about appearance, personality, clothing, voice and the movements you want. Our Character Studio is designed for this workflow.";
-  }
+  project.status = "Plan ready for review";
+  project.script = plan.script;
+  project.animationPlan = plan;
+  project.scenes = plan.scenes;
 
-  return "Interesting idea! Let's develop it into a production project. Think about the video format, audience, visual style, characters and desired length. I can save your idea as a local project draft.";
+  saveProjects();
+
+  doraSession.lastPlan = project.id;
+  saveDoraMemory();
+
+  let response = "YOUR PRODUCTION PLAN IS READY!\n\n";
+  response += "PROJECT: " + plan.title + "\n";
+  response += "FORMAT: " + plan.format + "\n";
+  response += "DURATION: " + plan.duration + "\n";
+  response += "STYLE: " + plan.style + "\n";
+  response += "CHARACTER: " + plan.characters[0] + "\n\n";
+
+  response += "SCENE BREAKDOWN:\n\n";
+
+  plan.scenes.forEach((scene, index) => {
+    response += (index + 1) + ". " + scene.title +
+      " (" + scene.time + ")\n";
+    response += scene.visual + "\n";
+    response += "Narration: " + scene.narration + "\n\n";
+  });
+
+  response += "MUSIC: " + plan.music + "\n\n";
+  response += "I've saved this as a project draft. Review it before production. No video has been generated yet.";
+
+  addDoraMessage(response);
 }
 
 function handleDoraSubmit(message) {
   const cleanMessage = message.trim();
-
   if (!cleanMessage) return;
 
   addDoraMessage(cleanMessage, "YOU");
 
-  const response = doraLocalResponse(cleanMessage);
+  const followUp = doraIsFollowUp(cleanMessage);
 
-  setTimeout(() => {
-    addDoraMessage(response, "DORA");
-  }, 250);
+  if (!followUp || !doraSession.topic) {
+    doraSession.topic = cleanMessage;
+  }
+
+  doraDetectSettings(cleanMessage);
+  saveDoraMemory();
+
+  const text = cleanMessage.toLowerCase();
+
+  const wantsGeneration =
+    /generate|create|make|build|produce|plan/.test(text);
+
+  if (wantsGeneration && doraSession.topic) {
+    doraGenerateProject();
+    return;
+  }
+
+  if (!doraSession.topic) {
+    addDoraMessage("Tell me what video you want to create, and I'll help plan it.");
+    return;
+  }
+
+  addDoraMessage(
+    "I'm following your project: " + doraSession.topic +
+    "\n\nYour current direction is " + doraSession.style +
+    ", " + doraSession.duration + ", " + doraSession.format +
+    ". You can ask me to generate a production plan whenever you're ready."
+  );
 }
 
 function setupDora() {
+  loadDoraMemory();
+
   const form = document.getElementById("doraForm");
   const input = document.getElementById("doraInput");
 
@@ -441,7 +626,6 @@ function setupDora() {
     event.preventDefault();
 
     const message = input.value.trim();
-
     if (!message) return;
 
     handleDoraSubmit(message);
@@ -450,11 +634,11 @@ function setupDora() {
 
   document.querySelectorAll(".prompt-button").forEach(button => {
     button.addEventListener("click", () => {
-      const message = button.textContent.trim();
-      handleDoraSubmit(message);
+      handleDoraSubmit(button.textContent.trim());
     });
   });
 }
+
 
 /* ==========================================
    MARKETPLACE
