@@ -809,4 +809,8 @@ function initialiseViralMate() {
   console.log(
     "VIRALMATE AI " + VERSION + " initialized."
   );
-  console.log("DORA frontend preview ready.
+  console.log("VIRALMATE AI " + VERSION + " initialized.");
+console.log("DORA frontend preview ready.");
+}
+
+document.addEventListener("DOMContentLoaded", initialiseViralMate);
