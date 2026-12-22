@@ -908,5 +908,5 @@ function renderStoryboard(project, output) {
   `;
 }
 
-</script>
+
    
