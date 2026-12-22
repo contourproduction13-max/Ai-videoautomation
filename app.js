@@ -779,4 +779,134 @@ function setupVoiceStudio(container) {
     const intensity =
       Number($("#audioIntensity", container).value) / 10;
 
-    const speed = Numbe
+    
+const speed = Number($("#audioSpeed", container).value);
+    const pitch = Number($("#audioPitch", container).value);
+
+    utterance.rate = speed;
+    utterance.pitch = pitch;
+
+    if (emotion === "excited" || emotion === "funny") {
+      utterance.rate = Math.min(1.5, speed + intensity * 0.15);
+    } else if (emotion === "calm" || emotion === "sad") {
+      utterance.rate = Math.max(0.6, speed - intensity * 0.12);
+    }
+
+    utterance.onstart = () => {
+      status.textContent = "Voice preview playing...";
+    };
+    utterance.onend = () => {
+      status.textContent = "Voice preview finished.";
+    };
+    utterance.onerror = () => {
+      status.textContent = "Voice preview failed.";
+    };
+
+    engine.speak(utterance);
+  };
+
+  $("#stopAudio", container).onclick = () => {
+    engine.cancel();
+    status.textContent = "Voice stopped.";
+  };
+}
+
+/* ==========================================
+   VISUAL SCENE GENERATION
+   ========================================== */
+
+async function generateScenes(project, output) {
+  const button = $("#continueScenes", output);
+  const status = $("#sceneStatus", output);
+  const sceneOutput = $("#sceneOutput", output);
+
+  if (button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "Generating scenes...";
+  status.textContent = "Preparing visual scenes...";
+
+  try {
+    const result = await callWorker({
+      task: "generate_scenes",
+      animationPlan: project.animationPlan,
+      language: project.language || "English",
+      format: project.format,
+      duration: project.videoDuration || "30 seconds",
+      visualStyle: project.visualStyle || "Mixed visual style",
+      productionMode: project.productionMode || "both"
+    });
+
+    const data = result.result || result;
+
+    project.scenes =
+      data.scenes ||
+      data.storyboard ||
+      data;
+
+    project.status = "Scenes generated";
+
+    saveProjects();
+    updateStats();
+    renderStoryboard(project, output);
+
+    status.textContent = "Your visual scenes are ready.";
+
+  } catch (error) {
+    status.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ Retry / Generate visual scenes";
+  }
+}
+
+/* ==========================================
+   STORYBOARD DISPLAY
+   ========================================== */
+
+function renderStoryboard(project, output) {
+  const host = $("#sceneOutput", output);
+  if (!host) return;
+
+  let scenes = project.scenes;
+
+  if (!Array.isArray(scenes)) {
+    scenes = scenes?.scenes ||
+             scenes?.storyboard ||
+             [];
+  }
+
+  if (!scenes.length) {
+    host.innerHTML =
+      "<p>No scene descriptions were returned. Try generating scenes again.</p>";
+    return;
+  }
+
+  host.innerHTML = `
+    <h2 style="margin:20px 0">YOUR STORYBOARD</h2>
+    ${scenes.map((scene, index) => `
+      <div style="
+        background:#191d2a;
+        border:1px solid #292f40;
+        padding:16px;
+        border-radius:12px;
+        margin:12px 0;
+      ">
+        <h3>Scene ${index + 1}</h3>
+        <p style="margin-top:8px;line-height:1.6">
+          ${escapeHTML(
+            scene.description ||
+            scene.visual ||
+            scene.prompt ||
+            scene.narration ||
+            JSON.stringify(scene)
+          )}
+        </p>
+      </div>
+    `).join("")}
+  `;
+}
+
+</script>
+   
