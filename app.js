@@ -1,43 +1,30 @@
 
 "use strict";
 
-/* ==========================================
-   VIRALMATE AI 2.0
+/* =====================================================
+   VIRALMATE AI 2.1
    POWERED BY DORA
-   CREATOR MARKETPLACE & STUDIO
-========================================== */
+   CREATOR STUDIO — PRODUCTION WORKSPACE
+===================================================== */
 
+const VERSION = "2.1";
 const STORAGE_KEY = "aivideo_projects";
-const VERSION = "2.0";
+const DORA_MEMORY_KEY = "viralmate_dora_memory";
+
+const WORKER_URL =
+  "https://ai-video-engine.contourproduction13.workers.dev";
 
 let projects = [];
 let currentPage = "home";
+let activeProjectId = null;
+let workerStatus = "checking";
 
-/* ==========================================
-   STORAGE
-========================================== */
+/* =====================================================
+   HELPERS
+===================================================== */
 
-function loadProjects() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    projects = saved ? JSON.parse(saved) : [];
-
-    if (!Array.isArray(projects)) projects = [];
-  } catch (error) {
-    console.error("Project loading failed:", error);
-    projects = [];
-  }
-}
-
-function saveProjects() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-    return true;
-  } catch (error) {
-    console.error("Project saving failed:", error);
-    alert("Unable to save. Your phone storage may be full.");
-    return false;
-  }
+function $(id) {
+  return document.getElementById(id);
 }
 
 function escapeHTML(value) {
@@ -50,13 +37,103 @@ function escapeHTML(value) {
   })[char]);
 }
 
-/* ==========================================
+function makeId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 8);
+}
+
+function saveProjects() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    return true;
+  } catch (error) {
+    console.error("Save failed:", error);
+    alert("Unable to save. Your phone storage may be full.");
+    return false;
+  }
+}
+
+function loadProjects() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    projects = saved ? JSON.parse(saved) : [];
+
+    if (!Array.isArray(projects)) projects = [];
+
+    projects.forEach(project => {
+      if (!project.id) project.id = makeId();
+      if (!Array.isArray(project.scenes)) project.scenes = [];
+      if (!project.production) {
+        project.production = {
+          stage: "script",
+          completed: []
+        };
+      }
+    });
+  } catch (error) {
+    console.error("Project loading failed:", error);
+    projects = [];
+  }
+}
+
+function getProject(id) {
+  return projects.find(
+    item => String(item.id) === String(id)
+  );
+}
+
+function updateProject(id, changes) {
+  const project = getProject(id);
+  if (!project) return false;
+
+  Object.assign(project, changes);
+  project.updatedAt = new Date().toISOString();
+
+  return saveProjects();
+}
+
+function notify(message) {
+  let box = $("vmToast");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "vmToast";
+
+    box.style.cssText = `
+      position:fixed;
+      bottom:22px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:99999;
+      background:#292d40;
+      color:white;
+      border:1px solid #49435f;
+      border-radius:12px;
+      padding:13px 18px;
+      max-width:90%;
+      font-size:12px;
+      box-shadow:0 8px 30px #0008;
+    `;
+
+    document.body.appendChild(box);
+  }
+
+  box.textContent = message;
+  box.style.display = "block";
+
+  clearTimeout(box._timer);
+
+  box._timer = setTimeout(() => {
+    box.style.display = "none";
+  }, 3500);
+}
+
+/* =====================================================
    NAVIGATION
-========================================== */
+===================================================== */
 
 function navigateTo(page) {
-  const target = document.getElementById("page-" + page);
-
+  const target = $("page-" + page);
   if (!target) return;
 
   currentPage = page;
@@ -74,22 +151,20 @@ function navigateTo(page) {
     );
   });
 
-  const title = document.getElementById("pageTitle");
+  const names = {
+    home: "Home",
+    marketplace: "Marketplace",
+    dora: "DORA Intelligence",
+    studios: "Creative Studios",
+    projects: "My Projects",
+    library: "Asset Library",
+    showcase: "Animation Showcase",
+    subscription: "Plans & Credits",
+    settings: "Settings"
+  };
 
-  if (title) {
-    const names = {
-      home: "Home",
-      marketplace: "Marketplace",
-      dora: "DORA Intelligence",
-      studios: "Creative Studios",
-      projects: "My Projects",
-      library: "Asset Library",
-      showcase: "Animation Showcase",
-      subscription: "Plans & Credits",
-      settings: "Settings"
-    };
-
-    title.textContent = names[page] || page;
+  if ($("pageTitle")) {
+    $("pageTitle").textContent = names[page] || page;
   }
 
   closeSidebar();
@@ -130,17 +205,13 @@ function setupNavigation() {
   });
 }
 
-/* ==========================================
-   MOBILE SIDEBAR
-========================================== */
-
 function setupSidebar() {
-  const menuButton = document.getElementById("menuButton");
-  const sidebar = document.getElementById("sidebar");
+  const menu = $("menuButton");
+  const sidebar = $("sidebar");
 
-  if (!menuButton || !sidebar) return;
+  if (!menu || !sidebar) return;
 
-  menuButton.addEventListener("click", () => {
+  menu.addEventListener("click", () => {
     sidebar.classList.toggle("open");
   });
 
@@ -148,7 +219,7 @@ function setupSidebar() {
     if (
       sidebar.classList.contains("open") &&
       !sidebar.contains(event.target) &&
-      !menuButton.contains(event.target)
+      !menu.contains(event.target)
     ) {
       closeSidebar();
     }
@@ -156,31 +227,40 @@ function setupSidebar() {
 }
 
 function closeSidebar() {
-  const sidebar = document.getElementById("sidebar");
-
-  if (sidebar) sidebar.classList.remove("open");
+  if ($("sidebar")) {
+    $("sidebar").classList.remove("open");
+  }
 }
 
-/* ==========================================
+/* =====================================================
    PROJECT MANAGEMENT
-========================================== */
+===================================================== */
 
 function createProject(topic, options = {}) {
   const project = {
-    id: Date.now().toString(),
-    topic: topic,
+    id: makeId(),
+    topic: topic || "Untitled project",
     niche: options.niche || "General",
-    format: options.format || "Shorts",
-    date: new Date().toISOString(),
-    status: "Draft",
+    format: options.format || "YouTube Shorts",
     language: options.language || "English",
     country: options.country || "",
     style: options.style || "2D Cartoon",
-    productionMode: options.productionMode || "ai",
-    videoDuration: options.videoDuration || "30s",
+    videoDuration: options.duration || "30 seconds",
+    status: "Draft",
+    date: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+
     script: "",
-    animationPlan: null,
-    scenes: []
+    scenes: [],
+    characters: [],
+    referenceImage: null,
+
+    production: {
+      stage: "script",
+      completed: []
+    },
+
+    notes: ""
   };
 
   projects.unshift(project);
@@ -197,72 +277,42 @@ function createProject(topic, options = {}) {
 }
 
 function deleteProject(id) {
-  const project = projects.find(item => String(item.id) === String(id));
-
+  const project = getProject(id);
   if (!project) return;
 
-  if (!confirm("Delete this project permanently from this device?")) {
-    return;
-  }
+  if (!confirm("Delete this project from this device?")) return;
 
   projects = projects.filter(
     item => String(item.id) !== String(id)
   );
 
+  if (String(activeProjectId) === String(id)) {
+    activeProjectId = null;
+  }
+
   saveProjects();
+
   renderProjects();
   renderRecentProjects();
   renderLibrary();
-}
 
-function openProject(id) {
-  const project = projects.find(
-    item => String(item.id) === String(id)
-  );
-
-  if (!project) return;
-
-  const container = document.getElementById("studioWorkspace");
-
-  navigateTo("studios");
-
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="settings-card">
-      <span class="eyebrow">YOUR PROJECT</span>
-      <h2 style="margin:12px 0">
-        ${escapeHTML(project.topic)}
-      </h2>
-
-      <p>Format: ${escapeHTML(project.format)}</p>
-      <p>Style: ${escapeHTML(project.style)}</p>
-      <p>Language: ${escapeHTML(project.language)}</p>
-      <p>Status: ${escapeHTML(project.status)}</p>
-
-      <div style="margin-top:20px">
-        <button class="secondary-button" id="closeProjectView">
-          Close project
-        </button>
-      </div>
-    </div>
-  `;
-
-  document.getElementById("closeProjectView")
-    .addEventListener("click", () => {
-      container.innerHTML = "";
-    });
+  notify("Project deleted.");
 }
 
 function projectCard(project) {
   return `
     <div class="project-card">
       <div>
-        <h3>${escapeHTML(project.topic || "Untitled project")}</h3>
-        <p style="color:#9299ad;font-size:10px;margin-top:7px">
-          ${escapeHTML(project.format || "Video")}
-          · ${escapeHTML(project.style || "Not selected")}
-          · ${escapeHTML(project.status || "Draft")}
+        <h3>${escapeHTML(project.topic)}</h3>
+
+        <p style="
+          color:#9299ad;
+          font-size:10px;
+          margin-top:7px
+        ">
+          ${escapeHTML(project.format)}
+          · ${escapeHTML(project.style)}
+          · ${escapeHTML(project.status)}
         </p>
       </div>
 
@@ -270,7 +320,7 @@ function projectCard(project) {
         <button
           class="secondary-button"
           data-open-project="${escapeHTML(project.id)}">
-          Open
+          Open workspace
         </button>
 
         <button
@@ -284,15 +334,14 @@ function projectCard(project) {
 }
 
 function renderProjects() {
-  const container = document.getElementById("allProjects");
-
+  const container = $("allProjects");
   if (!container) return;
 
   if (!projects.length) {
     container.innerHTML = `
       <div class="empty-state">
         <h3>No projects yet.</h3>
-        <p>Start a new creative project with DORA.</p>
+        <p>Start your first creation with DORA.</p>
         <button class="primary-button" data-page="dora">
           Create a project
         </button>
@@ -301,22 +350,18 @@ function renderProjects() {
     return;
   }
 
-  container.innerHTML = projects
-    .map(projectCard)
-    .join("");
+  container.innerHTML = projects.map(projectCard).join("");
 }
 
 function renderRecentProjects() {
-  const container = document.getElementById("projectsContainer");
-
+  const container = $("projectsContainer");
   if (!container) return;
 
   if (!projects.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <div>▤</div>
         <h3>Your creative journey starts here.</h3>
-        <p>Your projects will appear here when you create them.</p>
+        <p>Your projects will appear here.</p>
         <button class="secondary-button" data-page="dora">
           Create your first project
         </button>
@@ -333,41 +378,602 @@ function renderRecentProjects() {
 
 function setupProjectActions() {
   document.addEventListener("click", event => {
-    const openButton = event.target.closest("[data-open-project]");
+    const open = event.target.closest("[data-open-project]");
 
-    if (openButton) {
-      openProject(openButton.dataset.openProject);
+    if (open) {
+      openProject(open.dataset.openProject);
       return;
     }
 
-    const deleteButton = event.target.closest("[data-delete-project]");
+    const remove = event.target.closest("[data-delete-project]");
 
-    if (deleteButton) {
-      deleteProject(deleteButton.dataset.deleteProject);
+    if (remove) {
+      deleteProject(remove.dataset.deleteProject);
     }
   });
 }
 
+/* =====================================================
+   PRODUCTION WORKSPACE
+===================================================== */
 
-/* ==========================================
-   DORA CREATOR ADVISOR 1.0
-   MEMORY + PRODUCTION PLANNER
-========================================== */
+const productionStages = [
+  {
+    id: "script",
+    title: "Script",
+    description: "Develop and edit your story."
+  },
+  {
+    id: "characters",
+    title: "Characters",
+    description: "Plan your recurring characters."
+  },
+  {
+    id: "scenes",
+    title: "Scenes",
+    description: "Organise the visual sequence."
+  },
+  {
+    id: "voice",
+    title: "Voice",
+    description: "Preview narration and dialogue."
+  },
+  {
+    id: "export",
+    title: "Export",
+    description: "Prepare your production files."
+  }
+];
 
-const DORA_MEMORY_KEY = "viralmate_dora_memory";
+function openProject(id) {
+  const project = getProject(id);
+  if (!project) return;
+
+  activeProjectId = project.id;
+
+  navigateTo("studios");
+  renderWorkspace();
+}
+
+function renderWorkspace() {
+  const project = getProject(activeProjectId);
+  const container = $("studioWorkspace");
+
+  if (!project || !container) return;
+
+  const stage = project.production?.stage || "script";
+
+  container.innerHTML = `
+    <div class="settings-card" style="margin-top:22px">
+
+      <span class="eyebrow">YOUR PRODUCTION WORKSPACE</span>
+
+      <h2 style="font-size:23px;margin:12px 0">
+        ${escapeHTML(project.topic)}
+      </h2>
+
+      <p style="color:#9299ad;font-size:11px">
+        ${escapeHTML(project.format)}
+        · ${escapeHTML(project.videoDuration)}
+        · ${escapeHTML(project.language)}
+        · ${escapeHTML(project.style)}
+      </p>
+
+      <div style="
+        display:flex;
+        gap:7px;
+        overflow-x:auto;
+        padding:18px 0;
+      ">
+        ${productionStages.map(item => `
+          <button
+            class="secondary-button"
+            data-production-stage="${item.id}"
+            style="
+              flex-shrink:0;
+              border-color:${stage === item.id ? "#9c82ff" : "#34394c"};
+              color:${stage === item.id ? "#c6b5ff" : "#f4f5fa"};
+            ">
+            ${escapeHTML(item.title)}
+          </button>
+        `).join("")}
+      </div>
+
+      <div id="productionStageContent"></div>
+
+      <button
+        class="secondary-button"
+        id="closeProductionWorkspace"
+        style="margin-top:20px">
+        Close workspace
+      </button>
+
+    </div>
+  `;
+
+  renderProductionStage(stage);
+}
+
+function renderProductionStage(stage) {
+  const project = getProject(activeProjectId);
+  const container = $("productionStageContent");
+
+  if (!project || !container) return;
+
+  project.production.stage = stage;
+  saveProjects();
+
+  if (stage === "script") {
+    container.innerHTML = `
+      <h3>Script Studio</h3>
+
+      <p style="font-size:11px;color:#9299ad;margin:8px 0 14px">
+        Your script is editable and saved on this device.
+      </p>
+
+      <textarea
+        id="projectScript"
+        style="
+          width:100%;
+          min-height:260px;
+          background:#10121b;
+          color:#f4f5fa;
+          border:1px solid #34394c;
+          border-radius:10px;
+          padding:13px;
+          font:13px/1.7 Arial;
+          resize:vertical;
+        "
+        placeholder="Write or paste your script here...">${escapeHTML(project.script)}</textarea>
+
+      <button class="primary-button" id="saveProjectScript"
+        style="margin-top:12px">
+        Save script
+      </button>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:12px">
+        AI script generation will be connected after the Worker generation API is verified.
+      </p>
+    `;
+  }
+
+  if (stage === "characters") {
+    const characters = project.characters || [];
+
+    container.innerHTML = `
+      <h3>Character Studio</h3>
+
+      <p style="font-size:11px;color:#9299ad;margin:8px 0 15px">
+        Define the characters you want to keep consistent across scenes.
+      </p>
+
+      <div id="characterList">
+        ${characters.length ? characters.map((character, index) => `
+          <div style="
+            padding:12px;
+            background:#10121b;
+            border:1px solid #34394c;
+            border-radius:9px;
+            margin-bottom:9px;
+          ">
+            <strong>${escapeHTML(character.name)}</strong>
+            <p style="font-size:11px;margin-top:5px;color:#9299ad">
+              ${escapeHTML(character.description)}
+            </p>
+            <button class="secondary-button"
+              data-remove-character="${index}"
+              style="margin-top:8px">
+              Remove
+            </button>
+          </div>
+        `).join("") : `
+          <p style="color:#9299ad;font-size:12px">
+            No characters added yet.
+          </p>
+        `}
+      </div>
+
+      <input id="characterName"
+        placeholder="Character name"
+        style="width:100%;margin-top:14px">
+
+      <textarea id="characterDescription"
+        placeholder="Appearance, clothing, colours and personality..."
+        style="width:100%;margin-top:9px;min-height:85px"></textarea>
+
+      <button class="primary-button" id="addCharacter"
+        style="margin-top:10px">
+        Add character
+      </button>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:12px">
+        Character descriptions are saved. Reference-image generation and visual consistency engines are not yet connected.
+      </p>
+    `;
+  }
+
+  if (stage === "scenes") {
+    const scenes = project.scenes || [];
+
+    container.innerHTML = `
+      <h3>Scene Planner</h3>
+
+      <p style="font-size:11px;color:#9299ad;margin:8px 0 15px">
+        Arrange the scenes of your video.
+      </p>
+
+      <div id="sceneList">
+        ${scenes.length ? scenes.map((scene, index) => `
+          <div style="
+            padding:13px;
+            background:#10121b;
+            border:1px solid #34394c;
+            border-radius:9px;
+            margin-bottom:10px;
+          ">
+            <strong>Scene ${index + 1}: ${escapeHTML(scene.title || "Untitled")}</strong>
+            <p style="font-size:11px;color:#9299ad;margin-top:7px">
+              ${escapeHTML(scene.visual || "")}
+            </p>
+            <p style="font-size:11px;margin-top:7px">
+              Narration: ${escapeHTML(scene.narration || "")}
+            </p>
+            <button class="secondary-button"
+              data-remove-scene="${index}"
+              style="margin-top:9px">
+              Remove scene
+            </button>
+          </div>
+        `).join("") : `
+          <p style="font-size:12px;color:#9299ad">
+            No scenes added yet.
+          </p>
+        `}
+      </div>
+
+      <input id="sceneTitle"
+        placeholder="Scene title"
+        style="width:100%;margin-top:12px">
+
+      <textarea id="sceneVisual"
+        placeholder="Describe what viewers should see..."
+        style="width:100%;margin-top:9px;min-height:75px"></textarea>
+
+      <textarea id="sceneNarration"
+        placeholder="Narration or dialogue..."
+        style="width:100%;margin-top:9px;min-height:65px"></textarea>
+
+      <button class="primary-button" id="addScene"
+        style="margin-top:10px">
+        Add scene
+      </button>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:12px">
+        This planner saves scene descriptions. It does not yet render animated video.
+      </p>
+    `;
+  }
+
+  if (stage === "voice") {
+    container.innerHTML = `
+      <h3>Voice Studio</h3>
+
+      <p style="font-size:11px;color:#9299ad;margin:8px 0 14px">
+        Preview narration using voices available in your browser.
+      </p>
+
+      <textarea id="voiceText"
+        style="
+          width:100%;
+          min-height:130px;
+          background:#10121b;
+          color:white;
+          border:1px solid #34394c;
+          border-radius:9px;
+          padding:12px;
+        "
+        placeholder="Narration text...">${escapeHTML(project.script || "")}</textarea>
+
+      <label style="display:block;margin-top:14px;font-size:11px">
+        Emotion
+      </label>
+
+      <select id="voiceEmotion" style="width:100%;margin-top:7px">
+        <option value="neutral">Neutral</option>
+        <option value="excited">Excited</option>
+        <option value="calm">Calm</option>
+        <option value="sad">Sad</option>
+        <option value="angry">Angry</option>
+        <option value="funny">Funny</option>
+        <option value="professional">Professional</option>
+      </select>
+
+      <label style="display:block;margin-top:14px;font-size:11px">
+        Speaking speed
+      </label>
+
+      <input id="voiceSpeed" type="range"
+        min="0.6" max="1.5" step="0.1" value="1"
+        style="width:100%;margin-top:8px">
+
+      <button class="primary-button" id="previewVoice"
+        style="margin-top:16px">
+        Play voice preview
+      </button>
+
+      <button class="secondary-button" id="stopVoice"
+        style="margin:16px 0 0 8px">
+        Stop
+      </button>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:14px">
+        This uses local browser speech synthesis. It is a preview, not a downloadable professional voice track.
+      </p>
+    `;
+  }
+
+  if (stage === "export") {
+    container.innerHTML = `
+      <h3>Production Export</h3>
+
+      <p style="font-size:11px;color:#9299ad;margin:9px 0 15px">
+        Save your project materials while the video rendering pipeline is being connected.
+      </p>
+
+      <div style="
+        background:#10121b;
+        border:1px solid #34394c;
+        border-radius:10px;
+        padding:14px;
+      ">
+        <p>Script: ${project.script ? "Available" : "Not added"}</p>
+        <p style="margin-top:8px">
+          Characters: ${(project.characters || []).length}
+        </p>
+        <p style="margin-top:8px">
+          Scenes: ${(project.scenes || []).length}
+        </p>
+      </div>
+
+      <button class="primary-button" id="exportProjectScript"
+        style="margin-top:15px">
+        Export script as TXT
+      </button>
+
+      <button class="secondary-button" id="exportProjectJSON"
+        style="margin:15px 0 0 7px">
+        Export project backup
+      </button>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:14px">
+        Final MP4 rendering is not available in this stage. We will add it after connecting a verified rendering engine.
+      </p>
+    `;
+  }
+}
+
+/* =====================================================
+   WORKSPACE ACTIONS
+===================================================== */
+
+function setupWorkspaceActions() {
+  document.addEventListener("click", event => {
+    const stageButton = event.target.closest("[data-production-stage]");
+
+    if (stageButton) {
+      renderProductionStage(stageButton.dataset.productionStage);
+      return;
+    }
+
+    if (event.target.closest("#closeProductionWorkspace")) {
+      activeProjectId = null;
+
+      if ($("studioWorkspace")) {
+        $("studioWorkspace").innerHTML = "";
+      }
+
+      return;
+    }
+
+    if (event.target.closest("#saveProjectScript")) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      project.script = $("projectScript")?.value || "";
+      project.status = "Script saved";
+
+      saveProjects();
+      renderProductionStage("script");
+      notify("Script saved.");
+      return;
+    }
+
+    if (event.target.closest("#addCharacter")) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      const name = $("characterName")?.value.trim();
+      const description = $("characterDescription")?.value.trim();
+
+      if (!name) {
+        notify("Enter a character name first.");
+        return;
+      }
+
+      project.characters.push({ name, description });
+      saveProjects();
+      renderProductionStage("characters");
+      notify("Character saved.");
+      return;
+    }
+
+    const removeCharacter = event.target.closest("[data-remove-character]");
+
+    if (removeCharacter) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      project.characters.splice(
+        Number(removeCharacter.dataset.removeCharacter), 1
+      );
+
+      saveProjects();
+      renderProductionStage("characters");
+      return;
+    }
+
+    if (event.target.closest("#addScene")) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      const title = $("sceneTitle")?.value.trim();
+      const visual = $("sceneVisual")?.value.trim();
+      const narration = $("sceneNarration")?.value.trim();
+
+      if (!title && !visual && !narration) {
+        notify("Add some scene details first.");
+        return;
+      }
+
+      project.scenes.push({
+        title: title || "Untitled scene",
+        visual,
+        narration
+      });
+
+      saveProjects();
+      renderProductionStage("scenes");
+      notify("Scene saved.");
+      return;
+    }
+
+    const removeScene = event.target.closest("[data-remove-scene]");
+
+    if (removeScene) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      project.scenes.splice(
+        Number(removeScene.dataset.removeScene), 1
+      );
+
+      saveProjects();
+      renderProductionStage("scenes");
+      return;
+    }
+
+    if (event.target.closest("#previewVoice")) {
+      previewVoice();
+      return;
+    }
+
+    if (event.target.closest("#stopVoice")) {
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+      }
+      return;
+    }
+
+    if (event.target.closest("#exportProjectScript")) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      downloadFile(
+        project.script || "No script added.",
+        safeFilename(project.topic) + ".txt",
+        "text/plain"
+      );
+      return;
+    }
+
+    if (event.target.closest("#exportProjectJSON")) {
+      const project = getProject(activeProjectId);
+      if (!project) return;
+
+      downloadFile(
+        JSON.stringify(project, null, 2),
+        safeFilename(project.topic) + "-backup.json",
+        "application/json"
+      );
+    }
+  });
+}
+
+function previewVoice() {
+  if (!("speechSynthesis" in window)) {
+    notify("Speech preview is not supported in this browser.");
+    return;
+  }
+
+  const text = $("voiceText")?.value.trim();
+
+  if (!text) {
+    notify("Enter narration first.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = Number($("voiceSpeed")?.value || 1);
+
+  const emotion = $("voiceEmotion")?.value || "neutral";
+
+  const settings = {
+    neutral: [1, 1],
+    excited: [1.2, 1.12],
+    calm: [0.85, 0.9],
+    sad: [0.85, 0.85],
+    angry: [1.15, 1.15],
+    funny: [1.15, 1.2],
+    professional: [0.95, 1]
+  };
+
+  const selected = settings[emotion] || settings.neutral;
+
+  utterance.rate *= selected[0];
+  utterance.pitch = selected[1];
+
+  speechSynthesis.speak(utterance);
+}
+
+function safeFilename(value) {
+  return String(value || "viralmate-project")
+    .replace(/[^a-z0-9-_]/gi, "-")
+    .slice(0, 60);
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* =====================================================
+   DORA MEMORY AND CONVERSATION
+===================================================== */
 
 let doraSession = {
   topic: "",
   format: "YouTube Shorts",
   duration: "30 seconds",
   style: "2D Cartoon",
-  audience: "General audience",
-  lastPlan: null
+  audience: "General audience"
 };
 
 function loadDoraMemory() {
   try {
     const saved = localStorage.getItem(DORA_MEMORY_KEY);
+
     if (saved) {
       doraSession = {
         ...doraSession,
@@ -391,7 +997,7 @@ function saveDoraMemory() {
 }
 
 function addDoraMessage(message, sender = "DORA") {
-  const conversation = document.getElementById("doraConversation");
+  const conversation = $("doraConversation");
   if (!conversation) return;
 
   const element = document.createElement("div");
@@ -410,20 +1016,20 @@ function addDoraMessage(message, sender = "DORA") {
   conversation.scrollTop = conversation.scrollHeight;
 }
 
-function doraDetectSettings(message) {
+function detectDoraSettings(message) {
   const text = message.toLowerCase();
 
   const duration = text.match(
-    /\b(15|30|45|60|90)\s*(?:seconds|second|secs|sec|s)\b/
+    /\b(15|30|45|60|90|120)\s*(?:seconds|second|secs|sec|s)\b/
   );
 
   if (duration) {
     doraSession.duration = duration[1] + " seconds";
   }
 
-  if (text.includes("long-form") || text.includes("long video")) {
+  if (/long-form|long video|long form/.test(text)) {
     doraSession.format = "YouTube Long-form";
-  } else if (text.includes("short")) {
+  } else if (/shorts|short video/.test(text)) {
     doraSession.format = "YouTube Shorts";
   }
 
@@ -431,194 +1037,160 @@ function doraDetectSettings(message) {
     doraSession.style = "Anime";
   } else if (text.includes("3d cartoon")) {
     doraSession.style = "3D Cartoon";
-  } else if (text.includes("realistic") || text.includes("cinematic")) {
+  } else if (/realistic|cinematic/.test(text)) {
     doraSession.style = "Realistic Cinematic";
   } else if (text.includes("motion graphics")) {
     doraSession.style = "Motion Graphics";
-  } else if (text.includes("2d") || text.includes("cartoon")) {
+  } else if (/2d|cartoon/.test(text)) {
     doraSession.style = "2D Cartoon";
   }
 
   saveDoraMemory();
 }
 
-function doraIsFollowUp(message) {
-  const text = message.toLowerCase().trim();
+function buildLocalDraft(topic) {
+  const duration = doraSession.duration;
+  const isShort = doraSession.format === "YouTube Shorts";
 
-  const followUps = [
-    "yes",
-    "yes please",
-    "sure",
-    "generate",
-    "generate it",
-    "create it",
-    "make it",
-    "go ahead",
-    "do it",
-    "continue",
-    "proceed",
-    "make it shorter",
-    "make it longer",
-    "change the style",
-    "use this",
-    "that sounds good"
-  ];
+  const sceneCount = isShort ? 4 : 6;
 
-  return followUps.some(item => text.includes(item));
-}
+  const scenes = [];
 
-function doraBuildProductionPlan(topic) {
-  const lower = topic.toLowerCase();
+  for (let i = 0; i < sceneCount; i++) {
+    scenes.push({
+      title: [
+        "The Hook",
+        "The Discovery",
+        "The Development",
+        "The Turning Point",
+        "The Big Reveal",
+        "The Ending"
+      ][i] || "Scene " + (i + 1),
 
-  const isRobot = lower.includes("robot");
-  const isEarth = lower.includes("earth");
-  const isAnimal = /animal|dog|cat|lion|bird/.test(lower);
+      visual:
+        "Create a " + doraSession.style +
+        " visual scene about: " + topic +
+        ". Maintain consistent characters and setting.",
 
-  const hero = isRobot ? "A curious little robot" :
-    isAnimal ? "A curious animal" : "Our main character";
+      narration:
+        i === 0
+          ? "Have you ever wondered about " + topic + "?"
+          : "Let's discover what happens next."
+    });
+  }
 
-  const location = isEarth ? "the beautiful planet Earth" :
-    "a mysterious new world";
-
-  const scenes = [
-    {
-      time: "0–5 seconds",
-      title: "The Hook",
-      visual: hero + " discovers something unexpected.",
-      narration: "What if everything you knew was about to change?"
-    },
-    {
-      time: "5–12 seconds",
-      title: "The Discovery",
-      visual: hero + " explores " + location + ".",
-      narration: "A whole new world was waiting to be discovered."
-    },
-    {
-      time: "12–22 seconds",
-      title: "The Adventure",
-      visual: "The character encounters something fascinating and reacts with excitement.",
-      narration: "Every little discovery revealed something extraordinary."
-    },
-    {
-      time: "22–30 seconds",
-      title: "The Ending",
-      visual: "A beautiful final shot showing the character looking toward the horizon.",
-      narration: "And that was only the beginning."
-    }
-  ];
-
-  const script = scenes.map(scene =>
-    scene.time + " — " + scene.title + "\n" +
-    "Visual: " + scene.visual + "\n" +
-    "Narration: " + scene.narration
-  ).join("\n\n");
+  const script = scenes.map((scene, index) => {
+    return "SCENE " + (index + 1) + ": " + scene.title +
+      "\nVisual: " + scene.visual +
+      "\nNarration: " + scene.narration;
+  }).join("\n\n");
 
   return {
-    title: isRobot && isEarth
-      ? "A Little Robot Discovers Earth"
-      : topic.slice(0, 65),
-    topic,
+    title: topic.slice(0, 65),
     format: doraSession.format,
-    duration: doraSession.duration,
+    duration,
     style: doraSession.style,
-    audience: doraSession.audience,
-    characters: [hero],
     scenes,
-    script,
-    music: "Original uplifting cinematic background music",
-    status: "Plan ready for review"
+    script
   };
 }
 
-function doraGenerateProject() {
-  const plan = doraBuildProductionPlan(doraSession.topic);
+function createDoraProject(topic) {
+  const plan = buildLocalDraft(topic);
 
   const project = createProject(plan.title, {
     format: plan.format,
+    duration: plan.duration,
     style: plan.style,
-    videoDuration: plan.duration
+    language: "English"
   });
 
   if (!project) {
-    addDoraMessage("I couldn't save this project. Please check your device storage.");
+    addDoraMessage("I couldn't save the project. Please check your device storage.");
     return;
   }
 
-  project.status = "Plan ready for review";
   project.script = plan.script;
-  project.animationPlan = plan;
   project.scenes = plan.scenes;
+  project.status = "Local planning draft";
 
   saveProjects();
 
-  doraSession.lastPlan = project.id;
-  saveDoraMemory();
+  addDoraMessage(
+    "I've created your project draft!\n\n" +
+    "PROJECT: " + plan.title +
+    "\nFORMAT: " + plan.format +
+    "\nDURATION: " + plan.duration +
+    "\nSTYLE: " + plan.style +
+    "\nSCENES: " + plan.scenes.length +
+    "\n\nThis is an editable local draft, not an AI-generated script. " +
+    "Open your project workspace to develop it further."
+  );
 
-  let response = "YOUR PRODUCTION PLAN IS READY!\n\n";
-  response += "PROJECT: " + plan.title + "\n";
-  response += "FORMAT: " + plan.format + "\n";
-  response += "DURATION: " + plan.duration + "\n";
-  response += "STYLE: " + plan.style + "\n";
-  response += "CHARACTER: " + plan.characters[0] + "\n\n";
+  const openButton = document.createElement("button");
+  openButton.className = "primary-button";
+  openButton.textContent = "Open production workspace →";
 
-  response += "SCENE BREAKDOWN:\n\n";
-
-  plan.scenes.forEach((scene, index) => {
-    response += (index + 1) + ". " + scene.title +
-      " (" + scene.time + ")\n";
-    response += scene.visual + "\n";
-    response += "Narration: " + scene.narration + "\n\n";
+  openButton.addEventListener("click", () => {
+    openProject(project.id);
   });
 
-  response += "MUSIC: " + plan.music + "\n\n";
-  response += "I've saved this as a project draft. Review it before production. No video has been generated yet.";
+  const conversation = $("doraConversation");
 
-  addDoraMessage(response);
+  if (conversation) {
+    conversation.appendChild(openButton);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  doraSession.topic = topic;
+  saveDoraMemory();
 }
 
 function handleDoraSubmit(message) {
-  const cleanMessage = message.trim();
-  if (!cleanMessage) return;
+  const clean = message.trim();
+  if (!clean) return;
 
-  addDoraMessage(cleanMessage, "YOU");
+  addDoraMessage(clean, "YOU");
 
-  const followUp = doraIsFollowUp(cleanMessage);
+  detectDoraSettings(clean);
 
-  if (!followUp || !doraSession.topic) {
-    doraSession.topic = cleanMessage;
-  }
-
-  doraDetectSettings(cleanMessage);
-  saveDoraMemory();
-
-  const text = cleanMessage.toLowerCase();
+  const lower = clean.toLowerCase();
 
   const wantsGeneration =
-    /generate|create|make|build|produce|plan/.test(text);
+    /\b(create|generate|make|build|produce|plan)\b/.test(lower);
 
-  if (wantsGeneration && doraSession.topic) {
-    doraGenerateProject();
+  if (wantsGeneration) {
+    createDoraProject(clean);
     return;
   }
 
-  if (!doraSession.topic) {
-    addDoraMessage("Tell me what video you want to create, and I'll help plan it.");
+  if (/help|what can you do|features/.test(lower)) {
+    addDoraMessage(
+      "I can help you organise a video idea, choose a format and style, " +
+      "and create an editable project draft. Real AI generation will be " +
+      "connected after the engine API is verified."
+    );
     return;
   }
+
+  doraSession.topic = clean;
+  saveDoraMemory();
 
   addDoraMessage(
-    "I'm following your project: " + doraSession.topic +
-    "\n\nYour current direction is " + doraSession.style +
-    ", " + doraSession.duration + ", " + doraSession.format +
-    ". You can ask me to generate a production plan whenever you're ready."
+    "I'm following your idea: " + clean +
+    "\n\nCurrent direction: " +
+    doraSession.style + ", " +
+    doraSession.duration + ", " +
+    doraSession.format +
+    ". Tell me to create a project when you're ready."
   );
 }
 
 function setupDora() {
   loadDoraMemory();
 
-  const form = document.getElementById("doraForm");
-  const input = document.getElementById("doraInput");
+  const form = $("doraForm");
+  const input = $("doraInput");
 
   if (!form || !input) return;
 
@@ -639,15 +1211,70 @@ function setupDora() {
   });
 }
 
+/* =====================================================
+   WORKER CONNECTION CHECK
+===================================================== */
 
-/* ==========================================
+async function checkWorkerConnection() {
+  workerStatus = "checking";
+
+  if ($("creditBalance")) {
+    $("creditBalance").textContent = "Checking engine...";
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "GET",
+      signal: controller.signal,
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.success && data.status === "online") {
+      workerStatus = "online";
+
+      if ($("creditBalance")) {
+        $("creditBalance").textContent = "Engine Online";
+      }
+
+      console.log("VIRALMATE Worker:", data);
+
+      return true;
+    }
+
+    throw new Error("Unexpected engine response.");
+
+  } catch (error) {
+    workerStatus = "offline";
+
+    if ($("creditBalance")) {
+      $("creditBalance").textContent = "Engine unavailable";
+    }
+
+    console.warn("Worker connection check:", error.message);
+
+    return false;
+
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/* =====================================================
    MARKETPLACE
-========================================== */
+===================================================== */
 
 const marketplaceCategories = {
   characters: {
     title: "Characters & Avatars",
-    description: "Discover the creative character ecosystem.",
     items: [
       "2D Cartoon Characters",
       "3D Characters",
@@ -660,7 +1287,6 @@ const marketplaceCategories = {
 
   animation: {
     title: "Animation Styles",
-    description: "Choose the visual language of your videos.",
     items: [
       "2D Cartoon",
       "3D Cartoon",
@@ -676,7 +1302,6 @@ const marketplaceCategories = {
 
   voices: {
     title: "Voices & Audio",
-    description: "Explore narration, dialogue and sound.",
     items: [
       "Narration",
       "Character Dialogue",
@@ -689,7 +1314,6 @@ const marketplaceCategories = {
 
   templates: {
     title: "Video Templates",
-    description: "Explore different production formats.",
     items: [
       "YouTube Shorts",
       "Long-form Videos",
@@ -704,54 +1328,43 @@ const marketplaceCategories = {
 
 function openMarketplaceCategory(category) {
   const data = marketplaceCategories[category];
-
   if (!data) return;
 
   navigateTo("marketplace");
 
-  const container = document.getElementById("marketplaceResults");
-
+  const container = $("marketplaceResults");
   if (!container) return;
 
   container.innerHTML = `
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">MARKETPLACE COLLECTION</span>
-        <h2>${escapeHTML(data.title)}</h2>
+    <div class="settings-card">
+      <span class="eyebrow">MARKETPLACE COLLECTION</span>
+      <h2>${escapeHTML(data.title)}</h2>
+
+      <div class="studio-grid" style="margin-top:18px">
+        ${data.items.map(item => `
+          <div class="studio-card">
+            <div class="studio-icon">✧</div>
+            <h3>${escapeHTML(item)}</h3>
+            <p>Creative collection preview.</p>
+          </div>
+        `).join("")}
       </div>
+
+      <p style="font-size:10px;color:#9299ad;margin-top:15px">
+        Marketplace services and purchases are not yet connected.
+      </p>
     </div>
-
-    <p style="color:#9299ad;font-size:11px;margin-bottom:18px">
-      ${escapeHTML(data.description)}
-    </p>
-
-    <div class="studio-grid">
-      ${data.items.map(item => `
-        <div class="studio-card">
-          <div class="studio-icon">✧</div>
-          <h3>${escapeHTML(item)}</h3>
-          <p>Explore this creative category.</p>
-          <span class="card-status">Collection preview</span>
-        </div>
-      `).join("")}
-    </div>
-
-    <p style="font-size:10px;color:#9299ad;margin-top:17px">
-      Marketplace assets and purchases will be activated when their services are connected.
-    </p>
   `;
-
-  container.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* ==========================================
+/* =====================================================
    CREATIVE STUDIOS
-========================================== */
+===================================================== */
 
 const studioData = {
   video: {
     title: "Video Studio",
-    description: "Plan and organise your video production.",
+    description: "Organise your video production.",
     tools: [
       "Text-to-video",
       "Image-to-video",
@@ -763,7 +1376,7 @@ const studioData = {
 
   animation: {
     title: "Animation Studio",
-    description: "Design characters, movements and animated scenes.",
+    description: "Plan characters and animated scenes.",
     tools: [
       "2D Cartoon",
       "3D Cartoon",
@@ -775,7 +1388,7 @@ const studioData = {
 
   image: {
     title: "Image Studio",
-    description: "Develop visual concepts and production assets.",
+    description: "Develop visual concepts.",
     tools: [
       "Text-to-image",
       "Image variations",
@@ -787,19 +1400,19 @@ const studioData = {
 
   character: {
     title: "Character Studio",
-    description: "Develop reusable character identities.",
+    description: "Create reusable character identities.",
     tools: [
       "Character identity",
-      "Character appearance",
-      "Clothing and accessories",
-      "Expression design",
+      "Appearance",
+      "Clothing",
+      "Expressions",
       "Character library"
     ]
   },
 
   voice: {
     title: "Voice Studio",
-    description: "Plan dialogue and audio production.",
+    description: "Develop narration and dialogue.",
     tools: [
       "Narration",
       "Character dialogue",
@@ -811,7 +1424,7 @@ const studioData = {
 
   editor: {
     title: "Editing Studio",
-    description: "Organise the final video production.",
+    description: "Prepare your final video.",
     tools: [
       "Timeline editing",
       "Scene arrangement",
@@ -824,125 +1437,112 @@ const studioData = {
 
 function openStudio(studio) {
   const data = studioData[studio];
-
   if (!data) return;
 
   navigateTo("studios");
 
-  const container = document.getElementById("studioWorkspace");
-
+  const container = $("studioWorkspace");
   if (!container) return;
 
   container.innerHTML = `
-    <div class="settings-card">
-      <span class="eyebrow">CREATIVE WORKSPACE</span>
-      <h2 style="font-size:24px;margin:12px 0">
+    <div class="settings-card" style="margin-top:20px">
+      <span class="eyebrow">CREATIVE STUDIO</span>
+
+      <h2 style="margin:12px 0">
         ${escapeHTML(data.title)}
       </h2>
 
       <p>${escapeHTML(data.description)}</p>
 
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
-        gap:10px;
-        margin-top:23px;
-      ">
+      <div class="studio-grid" style="margin-top:20px">
         ${data.tools.map(tool => `
-          <div style="
-            background:#222638;
-            border:1px solid #34394c;
-            border-radius:10px;
-            padding:15px;
-          ">
-            <span style="color:#a992ff;font-size:17px">✧</span>
-            <p style="font-size:11px;margin-top:9px;color:#f4f5fa">
-              ${escapeHTML(tool)}
-            </p>
+          <div class="studio-card">
+            <div class="studio-icon">✧</div>
+            <h3>${escapeHTML(tool)}</h3>
           </div>
         `).join("")}
       </div>
 
-      <p style="margin-top:22px;font-size:10px;color:#9299ad">
-        This is the studio interface preview. Production engines and advanced editing tools will be connected in later development.
+      <p style="font-size:10px;color:#9299ad;margin-top:18px">
+        Select a saved project to use the production workspace.
+        Advanced generation engines are not yet connected.
       </p>
 
-      <button class="secondary-button" id="closeStudio" style="margin-top:18px">
-        Close workspace
+      <button class="primary-button" id="openProjectList"
+        style="margin-top:15px">
+        Open my projects
+      </button>
+
+      <button class="secondary-button" id="closeStudio"
+        style="margin:15px 0 0 8px">
+        Close
       </button>
     </div>
   `;
 
-  container.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("openProjectList").addEventListener("click", () => {
+    navigateTo("projects");
+  });
 
-  document.getElementById("closeStudio")
-    .addEventListener("click", () => {
-      container.innerHTML = "";
-    });
+  $("closeStudio").addEventListener("click", () => {
+    container.innerHTML = "";
+  });
 }
 
-/* ==========================================
+/* =====================================================
    ANIMATION SHOWCASE
-========================================== */
+===================================================== */
 
 function openAnimationStyle(style) {
-  const container = document.getElementById("animationGallery");
-
+  const container = $("animationGallery");
   if (!container) return;
 
-  const oldDetails = document.getElementById("styleDetails");
+  let details = $("styleDetails");
 
-  if (oldDetails) oldDetails.remove();
+  if (details) details.remove();
 
-  const details = document.createElement("div");
-
+  details = document.createElement("div");
   details.id = "styleDetails";
   details.className = "settings-card";
 
-  details.innerHTML = `
-    <span class="eyebrow">SELECTED VISUAL STYLE</span>
+  const title = document.createElement("h2");
+  title.textContent = style;
 
-    <h2 style="font-size:24px;margin:12px 0">
-      ${escapeHTML(style)}
-    </h2>
+  const description = document.createElement("p");
+  description.textContent =
+    "Use this visual direction when planning your next project.";
 
-    <p>
-      Explore this visual direction for your next production.
-    </p>
+  const button = document.createElement("button");
+  button.className = "primary-button";
+  button.textContent = "Start project with this style";
 
-    <p style="margin-top:15px;color:#9299ad;font-size:11px;line-height:1.7">
-      Production settings, character consistency, scene complexity and compatible generation engines will be configured as this style's pipeline is developed.
-    </p>
+  button.addEventListener("click", () => {
+    doraSession.style = style;
+    saveDoraMemory();
 
-    <button class="primary-button" id="startStyleProject" style="margin-top:18px">
-      Start a project with this style
-    </button>
-  `;
+    navigateTo("dora");
+
+    if ($("doraInput")) {
+      $("doraInput").value =
+        "Create a video using " + style + " animation.";
+      $("doraInput").focus();
+    }
+  });
+
+  details.appendChild(title);
+  details.appendChild(description);
+  details.appendChild(button);
 
   container.after(details);
-
-  document.getElementById("startStyleProject")
-    .addEventListener("click", () => {
-      navigateTo("dora");
-
-      const input = document.getElementById("doraInput");
-
-      if (input) {
-        input.value = "I want to create a video using " + style + " animation.";
-        input.focus();
-      }
-    });
-
   details.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-/* ==========================================
+/* =====================================================
    ASSET LIBRARY
-========================================== */
+===================================================== */
 
 function renderLibrary() {
-  const container = document.getElementById("assetLibrary");
-
+  const container = $("assetLibrary");
   if (!container) return;
 
   const total = projects.length;
@@ -961,21 +1561,25 @@ function renderLibrary() {
   `;
 }
 
-/* ==========================================
-   KEYBOARD AND INTERFACE
-========================================== */
+/* =====================================================
+   KEYBOARD
+===================================================== */
 
 function setupKeyboard() {
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeSidebar();
+
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+      }
     }
   });
 }
 
-/* ==========================================
+/* =====================================================
    INITIALISATION
-========================================== */
+===================================================== */
 
 function initialiseViralMate() {
   loadProjects();
@@ -983,6 +1587,7 @@ function initialiseViralMate() {
   setupNavigation();
   setupSidebar();
   setupProjectActions();
+  setupWorkspaceActions();
   setupDora();
   setupKeyboard();
 
@@ -990,11 +1595,13 @@ function initialiseViralMate() {
   renderRecentProjects();
   renderLibrary();
 
-  console.log(
-    "VIRALMATE AI " + VERSION + " initialized."
-  );
+  checkWorkerConnection();
+
   console.log("VIRALMATE AI " + VERSION + " initialized.");
-console.log("DORA frontend preview ready.");
+  console.log("DORA production workspace ready.");
 }
 
-document.addEventListener("DOMContentLoaded", initialiseViralMate);
+document.addEventListener(
+  "DOMContentLoaded",
+  initialiseViralMate
+);
