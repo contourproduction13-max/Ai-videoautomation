@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7faff">
 <meta name="description" content="VIRALMATE AI — your creative production platform powered by DORA.">
 <title>VIRALMATE AI — Creator Platform</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="app-shell">
@@ -32,12 +32,12 @@
 <header class="topbar">
   <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
   <div class="breadcrumb"><span>VIRALMATE</span><i>/</i><b id="pageTitle">Home</b></div>
-  <div class="top-actions"><span class="status-pill"><i></i> Preview mode</span><button class="credit-display" data-page="subscription">✦ <b id="creditBalance">Free Preview</b></button><button class="profile-button" data-page="settings">U</button></div>
+  <div class="top-actions"><span class="status-pill"><i></i> Production setup</span><button class="credit-display" data-page="subscription">✦ <b id="creditBalance">Free Preview</b></button><button class="profile-button" data-page="settings">U</button></div>
 </header>
 
 <section class="page active" id="page-home">
   <div class="welcome-row"><div><span class="eyebrow">YOUR CREATIVE COMMAND CENTRE</span><h1>Make something<br><span>extraordinary.</span></h1><p>One idea. A complete creative workflow. DORA helps you plan every step.</p><div class="hero-actions"><button class="btn primary" data-page="dora">✦ Create with DORA</button><button class="btn secondary" data-page="studios">Explore studios</button></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-d">D</div><span class="art-caption">YOUR CREATIVE INTELLIGENCE</span></div></div>
-  <div class="notice"><b>Preview environment</b><span>Projects and plans save on this device. AI generation and payments are not connected yet.</span></div>
+  <div class="notice"><b>Preview environment</b><span>Studios and model choices are being prepared. Paid AI generation and checkout activate after secure server setup.</span></div>
   <div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR WORKFLOW</span><h2>Creative Studios</h2></div><button class="text-link" data-page="studios">View all →</button></div>
   <div class="studio-grid" id="homeStudios"></div>
   <div class="section-heading"><div><span class="eyebrow">INTELLIGENCE FOR CREATORS</span><h2>Meet DORA</h2></div></div>
@@ -51,11 +51,11 @@
   <div class="dora-layout"><aside class="dora-side"><div class="dora-orb large">D</div><h3>Creative Intelligence</h3><p>DORA's local preview can organise your idea and create an editable project plan.</p><div class="mini-facts"><span>✓ Idea planning</span><span>✓ Scene breakdowns</span><span>✓ Project drafts</span><span>◷ AI engine connection pending</span></div></aside>
   <div class="chat-panel"><div class="chat-top"><b>DORA workspace</b><span class="status-pill">Local planning</span></div><div id="doraConversation" class="chat-messages"><div class="chat-message dora"><b>DORA</b><p>Hello, creator! Tell me what you want to make. I can help turn the idea into a project draft with a format, style and scene outline.</p></div></div>
   <div class="prompt-chips"><button class="prompt-button">Plan a 30-second animated story</button><button class="prompt-button">Create a product advertisement</button><button class="prompt-button">Plan a music video</button><button class="prompt-button">Turn my podcast into clips</button></div>
-  <form id="doraForm" class="chat-form"><input id="doraInput" placeholder="Describe your idea..." autocomplete="off" required><button class="btn primary" type="submit">Send ↑</button></form><small class="muted">DORA currently creates local planning drafts, not AI-generated scripts or videos.</small></div></div>
+  <form id="doraForm" class="chat-form"><input id="doraInput" placeholder="Describe your idea..." autocomplete="off" required><button class="btn primary" type="submit">Send ↑</button></form><small class="muted">DORA planning is available in preview. Premium script, voice and video generation will activate after secure API setup.</small></div></div>
 </section>
 
 <section class="page" id="page-studios">
-  <div class="page-heading"><span class="eyebrow">YOUR PRODUCTION ENVIRONMENT</span><h1>Creative <span>Studios.</span></h1><p>Choose a studio to start planning a creation.</p></div>
+  <div class="page-heading"><span class="eyebrow">YOUR PRODUCTION ENVIRONMENT</span><h1>Creative <span>Studios.</span></h1><p>Choose a production studio, select a premium model and prepare your generation settings.</p></div>
   <div class="studio-grid" id="allStudios"></div>
   <div id="studioWorkspace"></div>
 </section>
@@ -100,6 +100,6 @@
 </main>
 </div>
 <div id="toast" class="toast" role="status"></div>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
