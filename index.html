@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7faff">
 <meta name="description" content="VIRALMATE AI — your creative production platform powered by DORA.">
 <title>VIRALMATE AI — Creator Platform</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="app-shell">
@@ -26,7 +26,7 @@
     <button class="nav-item" data-page="subscription"><span>♧</span>Plans & Credits</button>
     <button class="nav-item" data-page="settings"><span>⚙</span>Settings</button>
   </nav>
-  <div class="sidebar-bottom"><div class="dora-mini"><span class="dora-orb">D</span><span><b>Powered by DORA</b><small>Your creative companion</small></span></div><small class="sidebar-version">Version 3.0 · Preview</small></div>
+  <div class="sidebar-bottom"><div class="dora-mini"><span class="dora-orb">D</span><span><b>Powered by DORA</b><small>Your creative companion</small></span></div><small class="sidebar-version">Version 3.2 · Studio fix</small></div>
 </aside>
 <main class="main-area">
 <header class="topbar">
@@ -39,7 +39,16 @@
   <div class="welcome-row"><div><span class="eyebrow">YOUR CREATIVE COMMAND CENTRE</span><h1>Make something<br><span>extraordinary.</span></h1><p>One idea. A complete creative workflow. DORA helps you plan every step.</p><div class="hero-actions"><button class="btn primary" data-page="dora">✦ Create with DORA</button><button class="btn secondary" data-page="studios">Explore studios</button></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-d">D</div><span class="art-caption">YOUR CREATIVE INTELLIGENCE</span></div></div>
   <div class="notice"><b>Preview environment</b><span>Studios and model choices are being prepared. Paid AI generation and checkout activate after secure server setup.</span></div>
   <div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR WORKFLOW</span><h2>Creative Studios</h2></div><button class="text-link" data-page="studios">View all →</button></div>
-  <div class="studio-grid" id="homeStudios"></div>
+  <div class="studio-grid" id="homeStudios"><button class="studio-card" type="button" onclick="window.openStudio('video')"><div class="studio-icon">▶</div><h3>Video Studio</h3><p>Text-to-video, image-to-video and cinematic clips.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('animation')"><div class="studio-icon">✦</div><h3>2D & 3D Animation</h3><p>Cartoons, anime, 3D scenes and motion graphics.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('image')"><div class="studio-icon">▧</div><h3>AI Image Studio</h3><p>Create visuals, artwork and image variations.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('character')"><div class="studio-icon">♙</div><h3>Avatar Studio</h3><p>Talking avatars and authorized digital twins.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('model')"><div class="studio-icon">◇</div><h3>Digital Model Studio</h3><p>Consistent fictional fashion and commercial models.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('product')"><div class="studio-icon">▣</div><h3>Product Ad Creator</h3><p>Premium product commercials and demonstrations.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('song')"><div class="studio-icon">♫</div><h3>Song-to-Video Studio</h3><p>Music videos, lyric videos and audio visualizers.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('podcast')"><div class="studio-icon">◉</div><h3>Podcast-to-Clips Studio</h3><p>Turn recordings into short-form content.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('voice')"><div class="studio-icon">◖</div><h3>Voice & Dubbing Studio</h3><p>Premium narration, dialogue and multilingual dubbing.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('editor')"><div class="studio-icon">▤</div><h3>Editing Studio</h3><p>Plan scenes, captions, transitions and final edits.</p><span class="card-foot">OPEN STUDIO →</span></button></div>
   <div class="section-heading"><div><span class="eyebrow">INTELLIGENCE FOR CREATORS</span><h2>Meet DORA</h2></div></div>
   <div class="dora-banner"><div class="dora-orb big">D</div><div><h2>Your idea deserves a plan.</h2><p>DORA can help shape your concept, suggest scenes, choose a format and create an editable production draft.</p></div><button class="btn primary" data-page="dora">Talk to DORA →</button></div>
   <div class="section-heading"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Recent Projects</h2></div><button class="text-link" data-page="projects">All projects →</button></div>
@@ -56,7 +65,16 @@
 
 <section class="page" id="page-studios">
   <div class="page-heading"><span class="eyebrow">YOUR PRODUCTION ENVIRONMENT</span><h1>Creative <span>Studios.</span></h1><p>Choose a production studio, select a premium model and prepare your generation settings.</p></div>
-  <div class="studio-grid" id="allStudios"></div>
+  <div class="studio-grid" id="allStudios"><button class="studio-card" type="button" onclick="window.openStudio('video')"><div class="studio-icon">▶</div><h3>Video Studio</h3><p>Text-to-video, image-to-video and cinematic clips.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('animation')"><div class="studio-icon">✦</div><h3>2D & 3D Animation</h3><p>Cartoons, anime, 3D scenes and motion graphics.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('image')"><div class="studio-icon">▧</div><h3>AI Image Studio</h3><p>Create visuals, artwork and image variations.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('character')"><div class="studio-icon">♙</div><h3>Avatar Studio</h3><p>Talking avatars and authorized digital twins.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('model')"><div class="studio-icon">◇</div><h3>Digital Model Studio</h3><p>Consistent fictional fashion and commercial models.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('product')"><div class="studio-icon">▣</div><h3>Product Ad Creator</h3><p>Premium product commercials and demonstrations.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('song')"><div class="studio-icon">♫</div><h3>Song-to-Video Studio</h3><p>Music videos, lyric videos and audio visualizers.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('podcast')"><div class="studio-icon">◉</div><h3>Podcast-to-Clips Studio</h3><p>Turn recordings into short-form content.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('voice')"><div class="studio-icon">◖</div><h3>Voice & Dubbing Studio</h3><p>Premium narration, dialogue and multilingual dubbing.</p><span class="card-foot">OPEN STUDIO →</span></button>
+<button class="studio-card" type="button" onclick="window.openStudio('editor')"><div class="studio-icon">▤</div><h3>Editing Studio</h3><p>Plan scenes, captions, transitions and final edits.</p><span class="card-foot">OPEN STUDIO →</span></button></div>
   <div id="studioWorkspace"></div>
 </section>
 
@@ -93,13 +111,13 @@
 
 <section class="page" id="page-settings">
   <div class="page-heading"><span class="eyebrow">YOUR EXPERIENCE</span><h1>Account <span>Settings.</span></h1><p>Manage your local preview environment.</p></div>
-  <div class="settings-card"><h3>VIRALMATE AI 3.0</h3><p>Mobile-first creative platform · Powered by DORA.</p><p><b>Storage:</b> This device's browser local storage.</p><p><b>AI engine:</b> Not connected for generation.</p><p><b>Payments:</b> Not connected.</p><button class="btn secondary" id="exportBackup">Export project backup</button></div>
+  <div class="settings-card"><h3>VIRALMATE AI 3.2</h3><p>Mobile-first creative platform · Powered by DORA.</p><p><b>Storage:</b> This device's browser local storage.</p><p><b>AI engine:</b> Not connected for generation.</p><p><b>Payments:</b> Not connected.</p><button class="btn secondary" id="exportBackup">Export project backup</button></div>
   <div class="settings-card"><h3>Important</h3><p>Clearing browser data may remove local projects. Export a backup before clearing site data or changing devices.</p></div>
 </section>
 <footer class="app-footer"><b>VIRALMATE AI</b><span>Creative production platform · Powered by DORA · Preview build</span></footer>
 </main>
 </div>
 <div id="toast" class="toast" role="status"></div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
