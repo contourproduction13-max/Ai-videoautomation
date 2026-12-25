@@ -420,6 +420,39 @@ notify('Backup export started.');
 /* SHOWCASE AND PLANS */
 
 function renderShowcase(){
+  const styleImages = {
+    '2D Cartoon': 'avatar-business-host.webp',
+    '3D Cartoon': 'avatar-podcast-host.webp',
+    'Anime': 'avatar-presenter.webp',
+    'Realistic Cinematic': images.video,
+    'Motion Graphics': images.animation,
+    'Stop Motion': images.image,
+    '2.5D Animation': images.animation,
+    'Whiteboard': images.image,
+    'Pixel Art': images.animation
+  };
+
+  const makeCards = () => styles.map((s,i)=>`
+    <button class="style-card visual-style-card"
+      type="button" data-style="${esc(s)}">
+      <div class="style-image">
+        <img src="${styleImages[s]}"
+          alt="${esc(s)} visual reference"
+          loading="lazy">
+        <span class="style-number">0${i+1}</span>
+        <span class="style-image-label">${esc(s)}</span>
+      </div>
+      <div class="style-card-copy">
+        <h3>${esc(s)}</h3>
+        <p>Explore this visual direction in your creative studio.</p>
+        <span class="card-foot">CHOOSE STYLE →</span>
+      </div>
+    </button>
+  `).join('');
+
+  if($('styleGrid')) $('styleGrid').innerHTML=makeCards();
+  if($('homeStyleGrid')) $('homeStyleGrid').innerHTML=makeCards();
+}
 if(!$('styleGrid'))return;
 $('styleGrid').innerHTML=styles.map((s,i)=>`
 <button class="style-card" type="button" data-style="${esc(s)}">
