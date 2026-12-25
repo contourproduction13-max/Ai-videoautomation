@@ -453,15 +453,7 @@ function renderShowcase(){
   if($('styleGrid')) $('styleGrid').innerHTML=makeCards();
   if($('homeStyleGrid')) $('homeStyleGrid').innerHTML=makeCards();
 }
-if(!$('styleGrid'))return;
-$('styleGrid').innerHTML=styles.map((s,i)=>`
-<button class="style-card" type="button" data-style="${esc(s)}">
-<div class="style-number">0${i+1}</div>
-<h3>${esc(s)}</h3>
-<p>Explore this visual direction in your creative studio.</p>
-<span class="card-foot">CHOOSE STYLE →</span>
-</button>`).join('');
-}
+
 
 function renderPlans(){
 if(!$('planGrid'))return;
