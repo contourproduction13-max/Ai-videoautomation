@@ -36,7 +36,7 @@ function projectCard(p){return `<article class="project-card"><h3>${esc(p.topic)
 function renderProjects(){const html=projects.length?projects.slice().reverse().map(projectCard).join(""):`<div class="empty-state"><h3>Your creative journey starts here.</h3><p>Create a project with DORA and it will appear here.</p><button class="btn primary" data-page="dora">Create a project</button></div>`;$("recentProjects").innerHTML=projects.length?projects.slice(-3).reverse().map(projectCard).join(""):html;$("allProjects").innerHTML=html;$("projectCount").textContent=projects.length+" saved project"+(projects.length===1?"":"s");renderLibrary()}
 function renderLibrary(){$("assetLibrary").innerHTML=projects.length?projects.slice().reverse().map(p=>`<article class="asset-card"><b>${esc(p.topic)}</b><span class="muted">${esc(p.style)} · ${p.scenes.length} scene(s)</span><p>${esc(p.status)}</p><div class="project-actions"><button class="small-btn primary-small" data-open-project="${esc(p.id)}">Open project</button></div></article>`).join(""):`<div class="empty-state"><h3>Your library is ready.</h3><p>Saved project plans will be listed here.</p></div>`}
 const studioImages={video:"https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=85",animation:"https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=900&q=85",image:"https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=900&q=85",character:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85",model:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",product:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",song:"https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85",podcast:"https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=900&q=85",voice:"https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=85",editor:"https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85"};
-const studioPreviewSets={model:["https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=350&q=85","https://images.unsplash.com/photo-1500646662156-9b9b0b4e7a?auto=format&fit=crop&w=350&q=85","https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=350&q=85"],character:["https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=350&q=85","https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=350&q=85","https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=350&q=85"]};
+const studioPreviewSets={model:["./model-editorial.webp","./model-commercial.webp","./model-lifestyle.webp"],character:["./avatar-presenter.webp","./avatar-business-host.webp","./avatar-podcast-host.webp"]};
 function studioCard(s){const previews=studioPreviewSets[s[0]];const visual=previews?`<div class="studio-thumb studio-thumb-multi">${previews.map((src,i)=>`<img loading="lazy" src="${src}" alt="${esc(s[1])} example ${i+1}">`).join("")}<span>${s[3]}</span></div>`:`<div class="studio-thumb"><img loading="lazy" src="${studioImages[s[0]]}" alt="${esc(s[1])} showcase"><span>${s[3]}</span></div>`;return `<button class="studio-card" data-studio="${s[0]}">${visual}<div class="studio-card-copy"><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><span class="card-foot">VIEW EXAMPLES & OPEN →</span></div></button>`}
 function renderStudios(){$("homeStudios").innerHTML=studios.slice(0,6).map(studioCard).join("");$("allStudios").innerHTML=studios.map(studioCard).join("")}
 function renderMarketplace(){$("marketplaceGrid").innerHTML=Object.entries(categories).map(([key,items])=>`<button class="market-card" data-category="${key}"><div class="market-visual">✧</div><h3>${({characters:"Characters & Avatars",animation:"Animation Styles",voices:"Voices & Audio",templates:"Templates"})[key]}</h3><p>${items.length} collections to explore</p><span class="card-foot">EXPLORE COLLECTION →</span></button>`).join("")}
@@ -63,20 +63,20 @@ function studioExtra(key){
 }
 const sampleCatalog={
  model:[
-  ["Editorial fashion","https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=650&q=85","Fashion"],
-  ["Commercial portrait","https://images.unsplash.com/photo-1500646662156-9b9b0b4e7a?auto=format&fit=crop&w=650&q=85","Commercial"],
-  ["Lifestyle creator","https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=650&q=85","Lifestyle"],
-  ["Beauty campaign","https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=650&q=85","Beauty"],
-  ["Streetwear look","https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=650&q=85","Streetwear"],
-  ["Luxury editorial","https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=650&q=85","Luxury"]
+  ["Editorial fashion","./model-editorial.webp","Fashion · female"],
+  ["Commercial portrait","./model-commercial.webp","Commercial · male"],
+  ["Lifestyle creator","./model-lifestyle.webp","Lifestyle · female"],
+  ["Beauty campaign","./model-editorial.webp","Beauty · editorial"],
+  ["Streetwear look","./model-commercial.webp","Streetwear · menswear"],
+  ["Luxury editorial","./model-lifestyle.webp","Luxury · lifestyle"]
  ],
  character:[
-  ["Studio presenter","https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=650&q=85","Realistic"],
-  ["Friendly host","https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=650&q=85","Realistic"],
-  ["Professional avatar","https://images.unsplash.com/photo-1500646662156-9b9b0b4e7a?auto=format&fit=crop&w=650&q=85","Presenter"],
-  ["Creative character","https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=650&q=85","Character"],
-  ["Business spokesperson","https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=650&q=85","Business"],
-  ["Lifestyle host","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=650&q=85","Lifestyle"]
+  ["Studio presenter","./avatar-presenter.webp","Realistic avatar"],
+  ["Friendly host","./avatar-podcast-host.webp","Podcast presenter"],
+  ["Professional avatar","./avatar-business-host.webp","Business presenter"],
+  ["Creative character","./model-lifestyle.webp","Lifestyle character"],
+  ["Business spokesperson","./model-commercial.webp","Professional host"],
+  ["Fashion presenter","./model-editorial.webp","Fashion avatar"]
  ],
  podcast:[
   ["Modern creator studio","https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=700&q=85","Modern"],
@@ -85,4 +85,5 @@ const sampleCatalog={
   ["Warm conversation set","https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=700&q=85","Warm"]
  ]
 };
-function sampleGallery(key){const items=sampleCatalog[key];if(!items)return "";const title=key==="model"?"Explore model examples":key==="character"?"Choose an avatar style":"Choose your podcast studio";return `<section class="s
+function sampleGallery(key){const items=sampleCatalog[key];if(!items)return "";const title=key==="model"?"Explore model examples":key==="character"?"Choose an avatar style":"Choose your podcast studio";return `<section class="sample-gallery"><div class="gallery-heading"><div><span class="eyebrow">VISUAL SHOWCASE</span><h3>${title}</h3><p>Visual references only — choose a look, then create your own authorized character or scene.</p></div><span class="gallery-count">${items.length} examples</span></div><div class="sample-grid ${key==="podcast"?"podcast-grid":""}">${items.map((x,i)=>`<button type="button" class="sample-card" data-sample="${i}" data-sample-kind="${key}" data-sample-label="${esc(x[0])}"><img loading="lazy" src="${x[1]}" alt="${esc(x[0])}"><span class="sample-overlay"><b>${esc(x[0])}</b><small>${esc(x[2])}</small></span><span class="sample-select">SELECT</span></button>`).join("")}</div><p class="sample-selection" id="sampleSelection">No example selected yet. Choose one, or upload your own reference below.</p></section>`}
+function openStudio(key){window.currentStudioKey=key;const st=studios.find(x=>x[0]===key);if(!st)return;navigate("studios");activeProject=null;const container=$("studioWorkspace");if(!container){notify("Studio workspace is missing. Please refresh the page.");return;}const videoStud
