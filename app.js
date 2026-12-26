@@ -250,31 +250,191 @@ return `<div class="field"><label>Production type</label><select name="productio
 <div class="field"><label>Duration</label><select id="duration" name="duration"><option>15 seconds</option><option selected>30 seconds</option><option>60 seconds</option><option>90 seconds</option></select></div>${common}`;
 }
 
-function openStudio(key){
-const studio=studios.find(s=>s[0]===key);
-if(!studio)return;
-activeStudio=key;
-navigate('studios');
-const box=$('studioWorkspace');
-if(!box)return;
-const galleryKey=key==='character'?'avatar':key==='model'?'model':null;
-box.innerHTML=`<section class="studio-workspace settings-card">
-<div class="gallery-heading"><div><span class="eyebrow">STUDIO WORKSPACE</span>
-<h2>${esc(studio[1])}</h2><p>${esc(studio[2])}</p></div>
-<button class="btn secondary" type="button" data-back-studios>← All studios</button></div>
-${galleryKey?galleryHTML(galleryKey):''}
-<form id="studioForm" class="studio-form">
-<div class="field full"><label>Project title or idea</label><input id="studioTopic" name="topic" required placeholder="What would you like to create?"></div>
-<div class="field"><label>Format</label><select id="studioFormat" name="format">
-<option>YouTube Shorts</option><option>YouTube Long-form</option><option>Instagram Reel</option><option>TikTok</option><option>Advertisement</option><option>Story / short film</option></select></div>
-<div class="field"><label>Visual style</label><select id="studioStyle" name="style">${styles.map(s=>`<option>${s}</option>`).join('')}</select></div>
-${studioFields(key)}
-<div class="field full"><div class="notice"><b>Preview mode</b><span>Production briefs are saved locally. AI generation and server uploads are not connected yet.</span></div></div>
-<div class="field full"><button class="btn primary" type="submit">Save production brief →</button></div>
-</form></section>`;
+
+function viralStudioStep(direction) {
+  const form = $('studioForm');
+  if (!form) return;
+
+  let current = Number(form.dataset.step || 0);
+  const pages = [...form.querySelectorAll('[data-studio-step]')];
+  const next = Math.max(0, Math.min(pages.length - 1, current + direction));
+
+  if (direction > 0) {
+    const fields = pages[current].querySelectorAll('input,select,textarea');
+
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return;
+      }
+    }
+  }
+
+  pages.forEach((page, index) => {
+    page.hidden = index !== next;
+  });
+
+  form.dataset.step = next;
+
+  const progress = form.querySelector('[data-step-label]');
+  if (progress) {
+    progress.textContent = `STEP ${next + 1} OF ${pages.length}`;
+  }
+
+  const review = $('studioReview');
+  if (review && next === 2) {
+    const data = new FormData(form);
+    const details = [
+      ['Project', data.get('topic')],
+      ['Format', data.get('format')],
+      ['Visual style', data.get('style') || data.get('animationStyle')],
+      ['Duration', data.get('duration')]
+    ];
+
+    review.innerHTML = details
+      .filter(item => item[1])
+      .map(item => `<p><b>${esc(item[0])}:</b> ${esc(String(item[1]))}</p>`)
+      .join('');
+  }
 }
 
-window.openStudio=openStudio;
+window.viralStudioStep = viralStudioStep;
+
+function openStudio(key) {
+  const studio = studios.find(s => s[0] === key);
+  if (!studio) return;
+
+  activeStudio = key;
+  navigate('studios');
+
+  const box = $('studioWorkspace');
+  if (!box) return;
+
+  const galleryKey =
+    key === 'character' ? 'avatar' :
+    key === 'model' ? 'model' : null;
+
+  box.innerHTML = `
+  <section class="studio-workspace settings-card">
+
+    <div class="gallery-heading">
+      <div>
+        <span class="eyebrow">STUDIO WORKSPACE</span>
+        <h2>${esc(studio[1])}</h2>
+        <p>${esc(studio[2])}</p>
+      </div>
+      <button class="btn secondary" type="button"
+        data-back-studios>← All studios</button>
+    </div>
+
+    ${galleryKey ? galleryHTML(galleryKey) : ''}
+
+    <form id="studioForm" class="studio-form"
+      data-step="0" novalidate>
+
+      <div class="notice">
+        <b data-step-label>STEP 1 OF 3</b>
+        <span>Follow the steps to prepare your creation.</span>
+      </div>
+
+      <!-- STEP 1: PROJECT BRIEF -->
+      <div data-studio-step="0">
+
+        <h3>1. Project Brief</h3>
+
+        <div class="field full">
+          <label>Project title or idea</label>
+          <input id="studioTopic" name="topic" required
+            placeholder="What would you like to create?">
+        </div>
+
+        <div class="field">
+          <label>Format</label>
+          <select id="studioFormat" name="format">
+            <option>YouTube Shorts</option>
+            <option>YouTube Long-form</option>
+            <option>Instagram Reel</option>
+            <option>TikTok</option>
+            <option>Advertisement</option>
+            <option>Story / short film</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Visual style</label>
+          <select id="studioStyle" name="style">
+            ${styles.map(s => `<option>${esc(s)}</option>`).join('')}
+          </select>
+        </div>
+
+        <button class="btn primary" type="button"
+          onclick="window.viralStudioStep(1)">
+          Next: Creative Settings →
+        </button>
+
+      </div>
+
+      <!-- STEP 2: STUDIO SETTINGS -->
+      <div data-studio-step="1" hidden>
+
+        <h3>2. Creative Settings</h3>
+
+        ${studioFields(key)}
+
+        <div class="field full">
+          <div class="notice">
+            <b>Studio-specific settings</b>
+            <span>Choose the creative details required for this project.</span>
+          </div>
+        </div>
+
+        <button class="btn secondary" type="button"
+          onclick="window.viralStudioStep(-1)">
+          ← Back
+        </button>
+
+        <button class="btn primary" type="button"
+          onclick="window.viralStudioStep(1)">
+          Next: Review →
+        </button>
+
+      </div>
+
+      <!-- STEP 3: REVIEW -->
+      <div data-studio-step="2" hidden>
+
+        <h3>3. Review Your Project</h3>
+
+        <p>Check your project details before saving your production brief.</p>
+
+        <div class="settings-card" id="studioReview">
+          Your project details will appear here.
+        </div>
+
+        <div class="field full">
+          <div class="notice">
+            <b>Preview mode</b>
+            <span>Production briefs are saved locally. AI generation and server uploads are not connected yet.</span>
+          </div>
+        </div>
+
+        <button class="btn secondary" type="button"
+          onclick="window.viralStudioStep(-1)">
+          ← Back
+        </button>
+
+        <button class="btn primary" type="submit">
+          Save Production Brief →
+        </button>
+
+      </div>
+
+    </form>
+  </section>`;
+}
+
+window.openStudio = openStudio;
+
 
 function createProject(topic,options={}){
 const p=normalise({
