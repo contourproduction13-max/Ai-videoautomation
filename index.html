@@ -5,143 +5,66 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f7faff">
-<meta name="description" content="VIRALMATE AI — Create campaigns, advertisements, animations and videos with DORA.">
+<meta name="description" content="VIRALMATE AI — Creative production and marketing platform powered by DORA.">
 <title>VIRALMATE AI — Creative Production Platform</title>
 <style>
 :root{
-  --bg:#f7faff;
-  --surface:#ffffff;
-  --text:#192b42;
-  --muted:#77869b;
-  --border:#e3eaf3;
-  --blue:#3478df;
-  --teal:#21a79c;
-  --soft:#edf4ff;
-  --shadow:0 8px 28px rgba(35,65,105,.07);
+--bg:#f7faff;--surface:#fff;--text:#192b42;
+--muted:#77869b;--border:#e3eaf3;
+--blue:#3478df;--teal:#21a79c;
+--soft:#edf4ff;--shadow:0 8px 28px rgba(35,65,105,.07)
 }
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 .app{max-width:1450px;margin:auto;padding:0 30px}
-.topbar{
-  height:76px;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid var(--border);
-  gap:15px;
-}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:15px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.7px}
-.logo-icon{
-  width:37px;height:37px;border-radius:12px;
-  background:linear-gradient(140deg,#3478df,#21b1a2);
-  color:white;display:grid;place-items:center;font-size:21px;
-}
+.logo-icon,.dora-mark{background:linear-gradient(140deg,#3478df,#21b1a2);color:white;display:grid;place-items:center}
+.logo-icon{width:37px;height:37px;border-radius:12px;font-size:21px}
 .logo small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted)}
 .top-actions{display:flex;align-items:center;gap:10px}
-.nav-button,.profile-button{
-  border:1px solid var(--border);background:white;
-  border-radius:10px;padding:10px 14px;color:var(--text);
-}
+.nav-button,.profile-button{border:1px solid var(--border);background:white;border-radius:10px;padding:10px 14px;color:var(--text)}
 .profile-button{width:39px;height:39px;padding:0;border-radius:50%}
-.hero{
-  display:grid;grid-template-columns:1.1fr .9fr;
-  gap:35px;align-items:center;padding:55px 0 40px;
-}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center;padding:55px 0 40px}
 .eyebrow{font-size:9px;font-weight:850;letter-spacing:2px;color:var(--teal)}
-.hero h1{
-  font-size:clamp(39px,5vw,65px);
-  letter-spacing:-3px;line-height:1.03;margin:15px 0;
-}
-.hero h1 span{
-  background:linear-gradient(100deg,#3478df,#21a79c);
-  background-clip:text;-webkit-background-clip:text;color:transparent;
-}
+.hero h1{font-size:clamp(39px,5vw,65px);letter-spacing:-3px;line-height:1.03;margin:15px 0}
+.hero h1 span{background:linear-gradient(100deg,#3478df,#21a79c);background-clip:text;-webkit-background-clip:text;color:transparent}
 .hero p{font-size:14px;color:var(--muted);line-height:1.9;max-width:550px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-.btn{
-  padding:13px 19px;border-radius:11px;border:0;
-  font-weight:750;font-size:12px;
-}
+.btn{padding:13px 19px;border-radius:11px;border:0;font-weight:750;font-size:12px}
 .primary{background:linear-gradient(110deg,#3478df,#269fbb);color:white}
 .secondary{background:white;border:1px solid var(--border);color:var(--text)}
-.hero-art{
-  min-height:290px;border-radius:25px;
-  background:radial-gradient(circle at 50% 40%,#fff,#e9f3ff 60%,#e2f6f2);
-  border:1px solid var(--border);display:grid;place-items:center;
-  position:relative;overflow:hidden;
-}
-.hero-window{
-  width:78%;background:white;border:1px solid var(--border);
-  border-radius:18px;padding:22px;
-  box-shadow:0 25px 65px rgba(35,65,105,.15);
-  transform:rotate(-3deg);
-}
-.dora-mark{
-  width:52px;height:52px;border-radius:16px;
-  display:grid;place-items:center;color:white;font-size:28px;
-  font-weight:900;background:linear-gradient(140deg,#3478df,#21b1a2);
-}
+.hero-art{min-height:290px;border-radius:25px;background:radial-gradient(circle at 50% 40%,#fff,#e9f3ff 60%,#e2f6f2);border:1px solid var(--border);display:grid;place-items:center;position:relative;overflow:hidden}
+.hero-window{width:78%;background:white;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 25px 65px rgba(35,65,105,.15);transform:rotate(-3deg)}
+.dora-mark{width:52px;height:52px;border-radius:16px;font-size:28px;font-weight:900}
 .hero-window h3{font-size:21px;line-height:1.3;margin:17px 0 8px}
 .hero-window p{font-size:10px;margin:0}
 .tags{display:flex;gap:7px;margin-top:17px}
 .tags span{background:var(--soft);padding:7px 11px;border-radius:20px;font-size:9px}
-.floating{
-  position:absolute;bottom:14%;right:4%;
-  background:white;padding:12px 15px;border-radius:12px;
-  box-shadow:var(--shadow);font-size:10px;font-weight:750;
-}
-.dora-strip{
-  display:flex;align-items:center;gap:17px;
-  padding:21px;background:linear-gradient(110deg,#edf4ff,#effaf8);
-  border:1px solid var(--border);border-radius:18px;margin:10px 0 43px;
-}
-.dora-strip .dora-mark{flex:none}
+.floating{position:absolute;bottom:14%;right:4%;background:white;padding:12px 15px;border-radius:12px;box-shadow:var(--shadow);font-size:10px;font-weight:750}
+.dora-strip{display:flex;align-items:center;gap:17px;padding:21px;background:linear-gradient(110deg,#edf4ff,#effaf8);border:1px solid var(--border);border-radius:18px;margin:10px 0 43px}
 .dora-info{flex:1}
 .dora-info h2{font-size:17px;margin:5px 0}
 .dora-info p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
 .section{margin-bottom:43px;scroll-margin-top:25px}
-.section-head{
-  display:flex;justify-content:space-between;align-items:end;
-  gap:12px;margin-bottom:17px;
-}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px}
 .section-head h2{font-size:27px;letter-spacing:-1px;margin:5px 0}
 .section-head p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
 .section-number{font-size:9px;color:#a1adbc;letter-spacing:1.5px;font-weight:800}
-.scroller{
-  display:grid;grid-auto-flow:column;grid-auto-columns:220px;
-  gap:13px;overflow-x:auto;padding:3px 2px 15px;
-  scroll-snap-type:x mandatory;scrollbar-width:thin;
-  scrollbar-color:#c8d8eb transparent;
-}
-.studio-card{
-  padding:0;text-align:left;border:1px solid var(--border);
-  border-radius:16px;background:white;overflow:hidden;
-  scroll-snap-align:start;transition:.2s;box-shadow:var(--shadow);
-}
+.scroller{display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:13px;overflow-x:auto;padding:3px 2px 15px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c8d8eb transparent}
+.studio-card{padding:0;text-align:left;border:1px solid var(--border);border-radius:16px;background:white;overflow:hidden;scroll-snap-align:start;transition:.2s;box-shadow:var(--shadow);min-width:0}
 .studio-card:hover{transform:translateY(-4px);border-color:#b6cff0}
-.art{
-  height:132px;display:flex;align-items:center;
-  justify-content:center;flex-direction:column;
-  color:white;position:relative;overflow:hidden;
-}
-.art:before,.art:after{
-  content:"";position:absolute;border:1px solid #ffffff65;
-  width:125px;height:125px;border-radius:50%;
-}
+.art{height:132px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;position:relative;overflow:hidden}
+.art:before,.art:after{content:"";position:absolute;border:1px solid #ffffff65;width:125px;height:125px;border-radius:50%}
 .art:after{width:170px;height:170px}
 .art-icon{font-size:38px;z-index:1}
 .art-label{font-size:9px;letter-spacing:2px;font-weight:850;z-index:1}
 .card-info{padding:13px 14px 15px}
 .card-info strong{font-size:13px;display:block}
 .card-info small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:5px;min-height:30px}
-.card-info em{
-  display:block;color:var(--teal);font-style:normal;
-  font-size:8px;font-weight:850;letter-spacing:1px;margin-top:12px;
-}
+.card-info em{display:block;color:var(--teal);font-style:normal;font-size:8px;font-weight:850;letter-spacing:1px;margin-top:12px}
 .c2d{background:linear-gradient(135deg,#ffb77e,#ef7e8c)}
 .c3d{background:linear-gradient(135deg,#7d9df3,#67c6d3)}
 .avatar{background:linear-gradient(135deg,#82b9e9,#8b9ee8)}
@@ -154,56 +77,46 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 .social{background:linear-gradient(135deg,#e18a79,#d5a15e)}
 .business{background:linear-gradient(135deg,#7ba7b7,#6b8ec4)}
 .presenter{background:linear-gradient(135deg,#8c9bd7,#76b9b0)}
-.video{background:linear-gradient(135deg,#668fd1,#7b9ee4)}
-.audio{background:linear-gradient(135deg,#6db7b1,#729bcf)}
-.image{background:linear-gradient(135deg,#c28ed2,#829de1)}
-.voice{background:linear-gradient(135deg,#78a9d5,#69bcb0)}
-.editor{background:linear-gradient(135deg,#6c8db9,#7e9db5)}
-.music{background:linear-gradient(135deg,#c78ba8,#8d8bcf)}
-.marketing{
-  padding:24px 20px 10px;margin-left:-20px;margin-right:-20px;
-  border-radius:20px;background:linear-gradient(120deg,#f0f5ff,#f0faf8);
-}
+.blue{background:linear-gradient(135deg,#668fd1,#7b9ee4)}
+.teal{background:linear-gradient(135deg,#6db7b1,#729bcf)}
+.pink{background:linear-gradient(135deg,#c28ed2,#829de1)}
+.gold{background:linear-gradient(135deg,#d8ad6f,#bd777c)}
+.green{background:linear-gradient(135deg,#78b8a2,#6b9fc3)}
+.purple{background:linear-gradient(135deg,#9c8de0,#779cce)}
+.orange{background:linear-gradient(135deg,#e8a16d,#d47d83)}
+.marketing{padding:24px 20px 10px;margin-left:-20px;margin-right:-20px;border-radius:20px;background:linear-gradient(120deg,#f0f5ff,#f0faf8)}
 .bottom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:50px}
-.bottom-card{
-  padding:18px;background:white;border:1px solid var(--border);
-  border-radius:15px;text-align:left;box-shadow:var(--shadow);
-}
+.bottom-card{padding:18px;background:white;border:1px solid var(--border);border-radius:15px;text-align:left;box-shadow:var(--shadow)}
 .bottom-card span{font-size:20px;color:var(--blue)}
 .bottom-card strong{display:block;margin:10px 0 5px;font-size:13px}
 .bottom-card small{display:block;color:var(--muted);font-size:10px}
 .bottom-card em{display:block;margin-top:12px;color:var(--teal);font-size:8px;font-style:normal;font-weight:850}
-.footer{
-  border-top:1px solid var(--border);padding:23px 0;
-  display:flex;justify-content:space-between;color:var(--muted);font-size:10px;
-}
+.footer{border-top:1px solid var(--border);padding:23px 0;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
 .page{display:none;min-height:65vh;padding:35px 0}
 .page.active{display:block}
-.placeholder{
-  padding:35px;background:white;border:1px solid var(--border);
-  border-radius:17px;max-width:760px;margin:25px auto;
-}
+.placeholder{padding:35px;background:white;border:1px solid var(--border);border-radius:17px;max-width:760px;margin:25px auto}
 .placeholder h2{margin-top:0}
+.workspace-tag{display:inline-block;padding:7px 11px;border-radius:20px;background:var(--soft);color:var(--blue);font-size:10px;font-weight:800;margin:5px 5px 5px 0}
+.workspace-details{background:#f7faff;border:1px solid var(--border);border-radius:12px;padding:17px;margin:20px 0}
+.workspace-details h3{font-size:14px;margin:0 0 8px}
+.workspace-details p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+.workspace-count{font-size:10px;color:var(--muted);margin-top:8px}
 @media(max-width:760px){
-  .app{padding:0 16px}
-  .topbar{height:65px}
-  .logo{font-size:17px}
-  .hero{grid-template-columns:1fr;gap:20px;padding:30px 0}
-  .hero h1{font-size:43px}
-  .hero-art{min-height:225px}
-  .dora-strip{flex-wrap:wrap;padding:16px;margin-bottom:33px}
-  .dora-info{min-width:calc(100% - 75px)}
-  .dora-strip .btn{width:100%}
-  .scroller{grid-auto-columns:190px;gap:10px}
-  .art{height:118px}
-  .section-head h2{font-size:23px}
-  .marketing{padding:19px 13px 8px;margin-left:-6px;margin-right:-6px}
-  .bottom-grid{grid-template-columns:1fr 1fr}
-  .section-number{font-size:8px}
+.app{padding:0 16px}.topbar{height:65px}.logo{font-size:17px}
+.hero{grid-template-columns:1fr;gap:20px;padding:30px 0}
+.hero h1{font-size:43px}.hero-art{min-height:225px}
+.dora-strip{flex-wrap:wrap;padding:16px;margin-bottom:33px}
+.dora-info{min-width:calc(100% - 75px)}
+.dora-strip .btn{width:100%}
+.scroller{grid-auto-columns:190px;gap:10px}
+.art{height:118px}.section-head h2{font-size:23px}
+.marketing{padding:19px 13px 8px;margin-left:-6px;margin-right:-6px}
+.bottom-grid{grid-template-columns:1fr 1fr}
+.section-number{font-size:8px}
+.placeholder{padding:23px 18px}
 }
 @media(max-width:390px){
-  .hero h1{font-size:37px}
-  .bottom-grid{grid-template-columns:1fr}
+.hero h1{font-size:37px}.bottom-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -222,7 +135,6 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 </header>
 
 <main id="homePage">
-
 <section class="hero">
   <div>
     <span class="eyebrow">YOUR AI CREATIVE COMMAND CENTRE</span>
@@ -257,31 +169,17 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 <section class="section" id="workflow">
   <div class="section-head">
     <div><span class="eyebrow">BUILD YOUR CREATIVE WORLD</span><h2>Workflow</h2><p>Choose a style or creative workflow.</p></div>
-    <span class="section-number">01 / CREATE</span>
+    <span class="section-number">01 / CREATE · 33 STUDIOS</span>
   </div>
-  <div class="scroller">
-    <button class="studio-card" onclick="openStudio('2d-animation')"><div class="art c2d"><span class="art-icon">✿</span><span class="art-label">2D</span></div><div class="card-info"><strong>2D Animation</strong><small>Cartoons, stories and motion</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('3d-animation')"><div class="art c3d"><span class="art-icon">◉</span><span class="art-label">3D</span></div><div class="card-info"><strong>3D Animation</strong><small>Characters and cinematic worlds</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('avatar')"><div class="art avatar"><span class="art-icon">♙</span><span class="art-label">AVATAR</span></div><div class="card-info"><strong>Avatar Studio</strong><small>Talking and presenter avatars</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('digital-models')"><div class="art model"><span class="art-icon">◇</span><span class="art-label">MODEL</span></div><div class="card-info"><strong>Digital Models</strong><small>Fashion and commercial models</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('realistic')"><div class="art realistic"><span class="art-icon">◈</span><span class="art-label">REALISTIC</span></div><div class="card-info"><strong>Realistic Studio</strong><small>Photorealistic creative scenes</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('anime')"><div class="art anime"><span class="art-icon">✧</span><span class="art-label">ANIME</span></div><div class="card-info"><strong>Anime Studio</strong><small>Anime and fantasy worlds</small><em>OPEN STUDIO ↗</em></div></button>
-  </div>
+  <div class="scroller" id="workflowCards"></div>
 </section>
 
 <section class="section marketing">
   <div class="section-head">
     <div><span class="eyebrow">TURN IDEAS INTO RESULTS</span><h2>Marketing</h2><p>Create advertisements, brand stories and multi-format campaigns.</p></div>
-    <span class="section-number">02 / PROMOTE</span>
+    <span class="section-number">02 / PROMOTE · 33 TYPES</span>
   </div>
-  <div class="scroller">
-    <button class="studio-card" onclick="openStudio('product-ads')"><div class="art product"><span class="art-icon">▣</span><span class="art-label">PRODUCT ADS</span></div><div class="card-info"><strong>Product Ads</strong><small>Product commercials and showcases</small><em>CREATE AD ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('digital-model-ads')"><div class="art digital"><span class="art-icon">◇</span><span class="art-label">MODEL ADS</span></div><div class="card-info"><strong>Digital Model Ads</strong><small>Fashion and lifestyle promotions</small><em>CREATE AD ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('brand-campaigns')"><div class="art brand"><span class="art-icon">✦</span><span class="art-label">BRAND STORY</span></div><div class="card-info"><strong>Brand Campaigns</strong><small>Campaign concepts and ad variations</small><em>BUILD CAMPAIGN ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('social-ads')"><div class="art social"><span class="art-icon">▶</span><span class="art-label">SOCIAL ADS</span></div><div class="card-info"><strong>Social Media Ads</strong><small>Reels, Shorts and vertical ads</small><em>CREATE AD ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('business-ads')"><div class="art business"><span class="art-icon">⌂</span><span class="art-label">BUSINESS ADS</span></div><div class="card-info"><strong>Business Ads</strong><small>Restaurants, hotels and services</small><em>CREATE AD ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('presenter-ads')"><div class="art presenter"><span class="art-icon">◉</span><span class="art-label">PRESENTER ADS</span></div><div class="card-info"><strong>Presenter Ads</strong><small>AI spokesperson and explainers</small><em>CREATE AD ↗</em></div></button>
-  </div>
+  <div class="scroller" id="marketingCards"></div>
 </section>
 
 <section class="section">
@@ -290,11 +188,11 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
     <span class="section-number">03 / REFINE</span>
   </div>
   <div class="scroller">
-    <button class="studio-card" onclick="openStudio('video-studio')"><div class="art video"><span class="art-icon">▶</span><span class="art-label">VIDEO</span></div><div class="card-info"><strong>Video Studio</strong><small>Video creation and editing</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('audio-studio')"><div class="art audio"><span class="art-icon">♫</span><span class="art-label">AUDIO</span></div><div class="card-info"><strong>Audio Studio</strong><small>Sound, music and audio production</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('image-studio')"><div class="art image"><span class="art-icon">▧</span><span class="art-label">IMAGE</span></div><div class="card-info"><strong>Image Studio</strong><small>Visuals, artwork and variations</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('voice-studio')"><div class="art voice"><span class="art-icon">◖</span><span class="art-label">VOICE</span></div><div class="card-info"><strong>Voice Studio</strong><small>Narration, emotion and dubbing</small><em>OPEN STUDIO ↗</em></div></button>
-    <button class="studio-card" onclick="openStudio('final-editor')"><div class="art editor"><span class="art-icon">▤</span><span class="art-label">EDIT</span></div><div class="card-info"><strong>Final Editor</strong><small>Captions, scenes and finishing</small><em>OPEN STUDIO ↗</em></div></button>
+    <button class="studio-card" onclick="openStudio('video-studio')"><div class="art blue"><span class="art-icon">▶</span><span class="art-label">VIDEO</span></div><div class="card-info"><strong>Video Studio</strong><small>Video creation and editing</small><em>OPEN STUDIO ↗</em></div></button>
+    <button class="studio-card" onclick="openStudio('audio-studio')"><div class="art teal"><span class="art-icon">♫</span><span class="art-label">AUDIO</span></div><div class="card-info"><strong>Audio Studio</strong><small>Sound, music and audio production</small><em>OPEN STUDIO ↗</em></div></button>
+    <button class="studio-card" onclick="openStudio('image-studio')"><div class="art pink"><span class="art-icon">▧</span><span class="art-label">IMAGE</span></div><div class="card-info"><strong>Image Studio</strong><small>Visuals, artwork and variations</small><em>OPEN STUDIO ↗</em></div></button>
+    <button class="studio-card" onclick="openStudio('voice-studio')"><div class="art green"><span class="art-icon">◖</span><span class="art-label">VOICE</span></div><div class="card-info"><strong>Voice Studio</strong><small>Narration, emotion and dubbing</small><em>OPEN STUDIO ↗</em></div></button>
+    <button class="studio-card" onclick="openStudio('final-editor')"><div class="art blue"><span class="art-icon">▤</span><span class="art-label">EDIT</span></div><div class="card-info"><strong>Final Editor</strong><small>Captions, scenes and finishing</small><em>OPEN STUDIO ↗</em></div></button>
     <button class="studio-card" onclick="openStudio('song-to-video')"><div class="art music"><span class="art-icon">♫</span><span class="art-label">MUSIC VIDEO</span></div><div class="card-info"><strong>Song-to-Video</strong><small>Music videos and visualizers</small><em>OPEN STUDIO ↗</em></div></button>
   </div>
 </section>
@@ -308,9 +206,10 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 
 <section class="page" id="otherPage">
   <div class="placeholder">
-    <span class="eyebrow">VIRALMATE AI WORKSPACE</span>
+    <span class="eyebrow" id="pageEyebrow">VIRALMATE AI WORKSPACE</span>
     <h2 id="otherTitle">Workspace</h2>
-    <p id="otherDescription">This dedicated workspace is coming next.</p>
+    <p id="otherDescription">This dedicated workspace is being prepared.</p>
+    <div id="workspaceDetails"></div>
     <button class="btn secondary" onclick="showHome()">← Back to homepage</button>
   </div>
 </section>
@@ -322,30 +221,195 @@ button:focus-visible{outline:3px solid #79aaf4;outline-offset:3px}
 </div>
 
 <script>
+/* ===================================
+   WORKFLOW — 33 CATEGORIES
+=================================== */
+const workflowData=[
+["2d-animation","2D Animation","Cartoons, stories and motion","✿","2D","c2d"],
+["3d-animation","3D Animation","Characters and cinematic worlds","◉","3D","c3d"],
+["avatar","Avatar Studio","Talking and presenter avatars","♙","AVATAR","avatar"],
+["digital-models","Digital Models","Fashion and commercial models","◇","MODEL","model"],
+["realistic","Realistic Studio","Photorealistic creative scenes","◈","REALISTIC","realistic"],
+["anime","Anime Studio","Anime and fantasy worlds","✧","ANIME","anime"],
+["cgi-studio","CGI Studio","Computer-generated cinematic visuals","◉","CGI","gold"],
+["cinematic-film","Cinematic Film Studio","Movie-style scenes and storytelling","▣","CINEMA","blue"],
+["text-to-video","Text-to-Video Studio","Turn written prompts into videos","✎","TEXT VIDEO","teal"],
+["image-to-video","Image-to-Video Studio","Bring still images to life","▧","IMAGE VIDEO","pink"],
+["video-to-video","Video-to-Video Studio","Transform existing footage creatively","▶","VIDEO FX","purple"],
+["motion-graphics","Motion Graphics Studio","Animated graphics, titles and designs","✣","MOTION","blue"],
+["vfx-compositing","VFX & Compositing Studio","Visual effects and layered scenes","✧","VFX","purple"],
+["stop-motion","Stop Motion Studio","Create stop-motion style stories","▤","STOP MOTION","orange"],
+["whiteboard","Whiteboard Studio","Draw-and-explain videos","✎","WHITEBOARD","teal"],
+["song-to-video","Song-to-Video Studio","Create visuals synchronized to music","♫","MUSIC VIDEO","pink"],
+["lyric-video","Lyric Video Studio","Animated lyrics and music visuals","♪","LYRICS","purple"],
+["podcast-clips","Podcast Clips Studio","Turn long recordings into highlights","◖","PODCAST","blue"],
+["documentary","Documentary Studio","Documentary-style storytelling","▣","DOCUMENTARY","green"],
+["explainer","Explainer Video Studio","Explain ideas, services and concepts","ⓘ","EXPLAINER","teal"],
+["tutorial","Tutorial Studio","Step-by-step instructional videos","☷","TUTORIAL","blue"],
+["product-demo","Product Demo Studio","Demonstrate products and features","▣","DEMO","gold"],
+["screen-to-video","Screen-to-Video Studio","Turn screen recordings into videos","▤","SCREEN","purple"],
+["presentation-video","Presentation-to-Video Studio","Convert slides into narrated videos","▧","PRESENTATION","blue"],
+["photo-story","Photo Story Studio","Create stories from photographs","▧","PHOTO STORY","pink"],
+["travel-film","Travel Film Studio","Travel stories and destination films","⌖","TRAVEL","teal"],
+["real-estate-film","Real Estate Film Studio","Property tours and walkthroughs","⌂","PROPERTY","green"],
+["food-film","Food Film Studio","Cooking, recipes and food visuals","♨","FOOD","orange"],
+["fashion-film","Fashion Film Studio","Fashion and editorial productions","◇","FASHION","pink"],
+["virtual-production","Virtual Production Studio","Generated environments and scenes","◈","VIRTUAL","purple"],
+["game-cinematics","Game Cinematics Studio","Game trailers and cinematic sequences","▣","GAMING","blue"],
+["event-highlights","Event Highlights Studio","Event recaps and highlight films","✦","EVENTS","gold"],
+["commercial-film","Commercial Film Studio","Professional commercial productions","▶","COMMERCIAL","green"]
+];
+
+/* ===================================
+   MARKETING — 33 CATEGORIES
+=================================== */
+const marketingData=[
+["product-ads","Product Ads","Product commercials and showcases","▣","PRODUCT ADS","product"],
+["digital-model-ads","Digital Model Ads","Fashion and lifestyle promotions","◇","MODEL ADS","digital"],
+["brand-campaigns","Brand Campaigns","Campaign concepts and ad variations","✦","BRAND STORY","brand"],
+["social-ads","Social Media Ads","Reels, Shorts and vertical ads","▶","SOCIAL ADS","social"],
+["business-ads","Business Ads","Restaurants, hotels and services","⌂","BUSINESS ADS","business"],
+["presenter-ads","Presenter Ads","AI spokesperson and explainers","◉","PRESENTER ADS","presenter"],
+["cgi-product-ads","CGI Product Ads","Premium CGI product commercials","◈","CGI ADS","gold"],
+["3d-showcase-ads","3D Product Showcase Ads","Animated 3D product displays","◇","3D SHOWCASE","blue"],
+["ugc-ads","UGC Ads","Creator-style product advertisements","♙","UGC ADS","pink"],
+["testimonial-ads","Testimonial Ads","Customer stories and reviews","♡","TESTIMONIAL","green"],
+["unboxing-ads","Unboxing Ads","Product reveals and unboxing videos","▣","UNBOXING","orange"],
+["influencer-ads","Influencer Ads","Influencer-style brand promotions","✦","INFLUENCER","purple"],
+["performance-ads","Performance Ads","Conversion-focused creative variations","↗","PERFORMANCE","blue"],
+["product-launch-ads","Product Launch Ads","New product announcement campaigns","✧","LAUNCH","gold"],
+["promotional-ads","Promotional & Discount Ads","Offers, deals and special discounts","%","PROMOTION","orange"],
+["seasonal-ads","Seasonal Campaign Ads","Festival and seasonal promotions","☀","SEASONAL","pink"],
+["spec-ads","Spec Ads","Concept advertisements and pitch films","▣","SPEC ADS","purple"],
+["app-game-ads","App & Mobile Game Ads","App installs and game promotions","▣","APP ADS","blue"],
+["saas-ads","SaaS & Software Ads","Software and digital product advertising","▤","SAAS ADS","teal"],
+["ecommerce-ads","E-commerce Listing Ads","Marketplace product listing videos","▣","E-COMMERCE","gold"],
+["food-ads","Restaurant & Food Ads","Food promotions and menu advertising","♨","FOOD ADS","orange"],
+["real-estate-ads","Real Estate Ads","Property sales and rental promotions","⌂","PROPERTY ADS","green"],
+["automotive-ads","Automotive Ads","Cars and vehicle promotions","◇","AUTO ADS","blue"],
+["beauty-ads","Beauty & Skincare Ads","Cosmetics and skincare campaigns","✿","BEAUTY ADS","pink"],
+["fashion-ads","Fashion & Luxury Ads","Clothing and luxury campaigns","◇","LUXURY ADS","purple"],
+["travel-ads","Travel & Hospitality Ads","Hotels, destinations and tourism","⌖","TRAVEL ADS","teal"],
+["event-promotion-ads","Event Promotion Ads","Concerts, events and launches","✦","EVENT ADS","gold"],
+["recruitment-ads","Recruitment Ads","Hiring and employer branding","♙","RECRUITMENT","blue"],
+["b2b-ads","B2B Lead Generation Ads","Business-to-business campaigns","↗","B2B ADS","green"],
+["retargeting-ads","Retargeting Ads","Follow-up advertising creatives","↻","RETARGETING","purple"],
+["localized-ads","Localized Market Ads","Regional languages and market campaigns","◎","LOCALIZED","teal"],
+["brand-story-ads","Brand Storytelling Ads","Emotional and story-led brand films","♡","BRAND STORY","pink"],
+["comparison-ads","Product Comparison Ads","Compare products and key features","⇄","COMPARISON","blue"],
+["before-after-ads","Before & After Ads","Showcase product transformations","◫","BEFORE / AFTER","green"]
+];
+
+/* ===================================
+   GENERAL PAGE NAVIGATION
+=================================== */
 const pageNames={
-  dora:["DORA Intelligence","Your creative companion for ideas, strategy, scripts and campaign planning."],
-  projects:["My Projects","Your saved creative projects and campaign work."],
-  marketplace:["Asset Marketplace","Explore characters, templates, voices and creative assets."],
-  plans:["Plans & Credits","Explore plans, subscriptions and production credits."],
-  settings:["Settings","Manage your workspace and preferences."]
+dora:["DORA Intelligence","Your creative companion for ideas, strategy, scripts and campaign planning."],
+projects:["My Projects","Your saved creative projects and campaign work."],
+marketplace:["Asset Marketplace","Explore characters, templates, voices and creative assets."],
+plans:["Plans & Credits","Explore plans, subscriptions and production credits."],
+settings:["Settings","Manage your workspace and preferences."],
+"video-studio":["Video Studio","Video creation and editing tools."],
+"audio-studio":["Audio Studio","Sound, music and audio production."],
+"image-studio":["Image Studio","Visuals, artwork and image variations."],
+"voice-studio":["Voice Studio","Narration, voice and emotion tools."],
+"final-editor":["Final Editor","Captions, scenes and finishing tools."]
 };
 
+function createCard(item,type,index){
+const [id,name,description,icon,label,theme]=item;
+const action=type==="workflow"?"OPEN WORKFLOW ↗":"CREATE CAMPAIGN ↗";
+return `
+<button class="studio-card" onclick="openStudio('${id}')"
+aria-label="Open ${name}">
+<div class="art ${theme}">
+<span class="art-icon">${icon}</span>
+<span class="art-label">${label}</span>
+</div>
+<div class="card-info">
+<strong>${name}</strong>
+<small>${description}</small>
+<em>${action}</em>
+</div>
+</button>`;
+}
+
+function renderCategories(){
+document.getElementById("workflowCards").innerHTML=
+workflowData.map((item,i)=>createCard(item,"workflow",i)).join("");
+document.getElementById("marketingCards").innerHTML=
+marketingData.map((item,i)=>createCard(item,"marketing",i)).join("");
+}
+
 function showHome(){
-  document.getElementById("homePage").style.display="block";
-  document.getElementById("otherPage").classList.remove("active");
-  window.scrollTo({top:0,behavior:"smooth"});
+document.getElementById("homePage").style.display="block";
+document.getElementById("otherPage").classList.remove("active");
+window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function showPage(page){
-  document.getElementById("homePage").style.display="none";
-  document.getElementById("otherPage").classList.add("active");
-  const info=pageNames[page]||[page.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),"This dedicated workspace is being prepared."];
-  document.getElementById("otherTitle").textContent=info[0];
-  document.getElementById("otherDescription").textContent=info[1];
-  window.scrollTo({top:0,behavior:"smooth"});
+document.getElementById("homePage").style.display="none";
+document.getElementById("otherPage").classList.add("active");
+const info=pageNames[page]||[
+page.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),
+"This workspace is being prepared."
+];
+document.getElementById("pageEyebrow").textContent="VIRALMATE AI WORKSPACE";
+document.getElementById("otherTitle").textContent=info[0];
+document.getElementById("otherDescription").textContent=info[1];
+document.getElementById("workspaceDetails").innerHTML="";
+window.scrollTo({top:0,behavior:"smooth"});
 }
+
+/* ===================================
+   OPEN INDIVIDUAL WORKSPACE
+=================================== */
 function openStudio(studio){
-  showPage(studio);
+const workflow=workflowData.find(x=>x[0]===studio);
+const marketing=marketingData.find(x=>x[0]===studio);
+const item=workflow||marketing;
+
+document.getElementById("homePage").style.display="none";
+document.getElementById("otherPage").classList.add("active");
+
+if(item){
+const type=workflow?"CREATIVE WORKFLOW":"MARKETING WORKSPACE";
+document.getElementById("pageEyebrow").textContent=type;
+document.getElementById("otherTitle").textContent=item[1];
+document.getElementById("otherDescription").textContent=item[2]+". Your dedicated workspace is ready to be designed.";
+
+document.getElementById("workspaceDetails").innerHTML=`
+<div>
+<span class="workspace-tag">${type}</span>
+<span class="workspace-tag">DORA READY — INTEGRATION PENDING</span>
+</div>
+<div class="workspace-details">
+<h3>${item[1]} — Workspace plan</h3>
+<p>This workspace has its own category identity and entry point. Its specialized creation controls, AI generation engines, asset selection, previews and credit calculations will be added in the next development stage.</p>
+</div>
+<div class="workspace-count">
+Category ID: ${item[0]}
+</div>`;
+}else{
+const info=pageNames[studio]||[
+studio.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),
+"This dedicated workspace is being prepared."
+];
+document.getElementById("pageEyebrow").textContent="VIRALMATE AI WORKSPACE";
+document.getElementById("otherTitle").textContent=info[0];
+document.getElementById("otherDescription").textContent=info[1];
+document.getElementById("workspaceDetails").innerHTML="";
 }
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Check category counts and render */
+renderCategories();
+console.log("VIRALMATE AI category counts:",{
+workflow:workflowData.length,
+marketing:marketingData.length,
+total:workflowData.length+marketingData.length
+});
 </script>
 </body>
 </html>
