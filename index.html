@@ -365,6 +365,10 @@ window.scrollTo({top:0,behavior:"smooth"});
    OPEN INDIVIDUAL WORKSPACE
 =================================== */
 function openStudio(studio){
+  if(studio==="2d-animation"){
+window.location.href="2d-studio.html";
+return;
+  }
 const workflow=workflowData.find(x=>x[0]===studio);
 const marketing=marketingData.find(x=>x[0]===studio);
 const item=workflow||marketing;
