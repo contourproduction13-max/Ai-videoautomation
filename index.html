@@ -364,11 +364,63 @@ window.scrollTo({top:0,behavior:"smooth"});
 /* ===================================
    OPEN INDIVIDUAL WORKSPACE
 =================================== */
+
 function openStudio(studio){
+
+  // Open the dedicated 2D workspace
   if(studio==="2d-animation"){
-window.location.href="2d-studio.html";
-return;
+    window.location.href="2d-studio.html";
+    return;
   }
+
+  // Open the dedicated 3D workspace
+  if(studio==="3d-animation"){
+    window.location.href="3d-studio.html";
+    return;
+  }
+
+  const workflow=workflowData.find(x=>x[0]===studio);
+  const marketing=marketingData.find(x=>x[0]===studio);
+  const item=workflow||marketing;
+
+  document.getElementById("homePage").style.display="none";
+  document.getElementById("otherPage").classList.add("active");
+
+  if(item){
+    const type=workflow?"CREATIVE WORKFLOW":"MARKETING WORKSPACE";
+
+    document.getElementById("pageEyebrow").textContent=type;
+    document.getElementById("otherTitle").textContent=item[1];
+    document.getElementById("otherDescription").textContent=
+      item[2]+". Your dedicated workspace is ready to be designed.";
+
+    document.getElementById("workspaceDetails").innerHTML=`
+      <div>
+        <span class="workspace-tag">${type}</span>
+        <span class="workspace-tag">DORA READY — INTEGRATION PENDING</span>
+      </div>
+      <div class="workspace-details">
+        <h3>${item[1]} — Workspace plan</h3>
+        <p>This workspace has its own category identity and entry point. Its specialized creation controls, AI generation engines, asset selection, previews and credit calculations will be added in the next development stage.</p>
+      </div>
+      <div class="workspace-count">
+        Category ID: ${item[0]}
+      </div>`;
+  }else{
+    const info=pageNames[studio]||[
+      studio.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),
+      "This dedicated workspace is being prepared."
+    ];
+
+    document.getElementById("pageEyebrow").textContent="VIRALMATE AI WORKSPACE";
+    document.getElementById("otherTitle").textContent=info[0];
+    document.getElementById("otherDescription").textContent=info[1];
+    document.getElementById("workspaceDetails").innerHTML="";
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 const workflow=workflowData.find(x=>x[0]===studio);
 const marketing=marketingData.find(x=>x[0]===studio);
 const item=workflow||marketing;
